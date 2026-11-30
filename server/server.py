@@ -94,7 +94,7 @@ async def lifespan(_):
     KEYS.flush()  # salva l'"ultimo uso" delle chiavi rimasto in memoria
 
 
-app = FastAPI(title="Plico", version="1.0", description=API_DOC, lifespan=lifespan,
+app = FastAPI(title="Plico", version="1.1", description=API_DOC, lifespan=lifespan,
               docs_url="/apidocs", redoc_url=None, openapi_url="/apidocs/openapi.json")
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 API = {"dependencies": [Security(apikeys.header_scheme)], "tags": ["Strumenti PDF"]}
