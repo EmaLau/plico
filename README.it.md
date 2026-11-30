@@ -4,12 +4,12 @@
 
 🇬🇧 [English](README.md) · 🇮🇹 **Italiano**
 
-**Strumenti PDF self-hosted in una sola pagina web.** Unisci, dividi, riordina, comprimi, converti, OCR, firma, compila moduli, annota, oscura, confronta, proteggi e molto altro: 27 strumenti, più un'API, catene salvate e un'app per Nextcloud. Tutto gira sul tuo server: ogni richiesta lavora in una cartella temporanea che viene cancellata appena il risultato è stato inviato, quindi **sul server non resta nessun file**.
+**Strumenti PDF self-hosted in una sola pagina web.** Unisci, dividi, riordina, comprimi, converti, OCR, firma, compila moduli, annota, oscura, confronta, proteggi e molto altro: 28 strumenti, più un'API, catene salvate e un'app per Nextcloud. Tutto gira sul tuo server: ogni richiesta lavora in una cartella temporanea che viene cancellata appena il risultato è stato inviato, quindi **sul server non resta nessun file**.
 
 <p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-tools-dark.png">
-  <img src="docs/screenshot-tools-light.png" alt="La pagina iniziale con tutti i 27 strumenti" width="800">
+  <img src="docs/screenshot-tools-light.png" alt="La pagina iniziale con tutti i 28 strumenti" width="800">
 </picture>
 </p>
 

@@ -4,7 +4,7 @@
 
 🇬🇧 **English** · 🇮🇹 [Italiano](README.it.md)
 
-**Self-hosted PDF tools on a single web page.** Merge, split, reorder, compress, convert, OCR, sign, fill forms, annotate, redact, compare, protect and much more: 27 tools, plus an API, saved chains and a Nextcloud app. Everything runs on your own server: each request works in a temporary folder that is deleted as soon as the result has been sent, so **no file stays on the server**.
+**Self-hosted PDF tools on a single web page.** Merge, split, reorder, compress, convert, OCR, sign, fill forms, annotate, redact, compare, protect and much more: 28 tools, plus an API, saved chains and a Nextcloud app. Everything runs on your own server: each request works in a temporary folder that is deleted as soon as the result has been sent, so **no file stays on the server**.
 
 ![Docker](https://img.shields.io/badge/docker-compose-2496ED?logo=docker&logoColor=white)
 ![Python](https://img.shields.io/badge/python-3.11+-3776AB?logo=python&logoColor=white)
@@ -16,7 +16,7 @@
 <p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-tools-dark.png">
-  <img src="docs/screenshot-tools-light.png" alt="The home page with all 27 tools" width="800">
+  <img src="docs/screenshot-tools-light.png" alt="The home page with all 28 tools" width="800">
 </picture>
 </p>
 
@@ -115,6 +115,7 @@ All endpoints are `POST` with `multipart/form-data`. They answer with the result
 | `/api/compress` | `file`, `level` (`low`, `medium`, `high`), `gray` | PDF, with headers `X-Size-Before` / `X-Size-After` |
 | `/api/img2pdf` | `files`, `page` (`fit`, `a4`, `letter`), `margin` | PDF |
 | `/api/pdf2img` | `file`, `format` (`png`, `jpg`), `dpi`, `ranges` | ZIP, or an image for a single page. Pages that would exceed `MAX_PAGE_MPX` are rendered at a lower DPI and counted in the `X-Dpi-Reduced` header |
+| `/api/pdf2xopp` | `file`, `mode` (`pdf`, `images`), `dpi` (36-300, only for `images`), `ranges` | ZIP with the `.xopp` and the PDF as vector background (`mode=pdf`, keep them in the same folder), or a single `.xopp` with the pages as PNG images (`mode=images`) for [Xournal++](https://xournalpp.github.io) |
 | `/api/protect` | `file`, `password`, `owner`, `allow_print`, `allow_copy`, `allow_edit` | PDF (AES-256). Without `owner`, a random owner password is generated, so the permissions are enforced |
 | `/api/unlock` | `file`, `password` | PDF |
 | `/api/stamp` | `file`, `numbers`, `num_pos`, `num_fmt`, `num_start`, `num_size`, `num_skip_first`, `watermark`, `wm_size`, `wm_opacity`, `wm_angle`, `wm_color`, `header`, `footer`, `hf_size`, `wm_image`, `wm_image_scale` | PDF |

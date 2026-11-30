@@ -1,6 +1,6 @@
 """Prova tutti gli strumenti contro il server in esecuzione: docker exec <container> python3 /app/selftest.py
 Salva i risultati in /work/selftest/ per poterli guardare."""
-import io, json, os, sys, time, uuid, urllib.request, zipfile
+import gzip, io, json, os, sys, time, uuid, urllib.request, zipfile
 from pathlib import Path
 
 import fitz
@@ -109,6 +109,12 @@ s, b, _ = post("/api/pdf2img", {"format": "jpg", "dpi": "72"}, [("file", "a.pdf"
 check("pdf2img zip", s == 200 and len(zipfile.ZipFile(io.BytesIO(b)).namelist()) == 5)
 s, b, _ = post("/api/pdf2img", {"format": "png", "dpi": "72", "ranges": "3"}, [("file", "a.pdf", pdf)])
 check("pdf2img one", s == 200 and b[:4] == b"\x89PNG")
+s, b, _ = post("/api/pdf2xopp", {"ranges": "2-3"}, [("file", "a.pdf", pdf)])
+z = zipfile.ZipFile(io.BytesIO(b)) if s == 200 else None
+check("pdf2xopp pdf", z and sorted(z.namelist()) == ["a.pdf", "a.xopp"] and pages(z.read("a.pdf")) == 2
+      and b'filename="a.pdf"' in gzip.decompress(z.read("a.xopp")))
+s, b, _ = post("/api/pdf2xopp", {"mode": "images", "dpi": "72"}, [("file", "a.pdf", pdf)])
+check("pdf2xopp images", s == 200 and gzip.decompress(b).count(b"<image ") == 5)
 s, b, _ = post("/api/protect", {"password": "segreta"}, [("file", "a.pdf", pdf)])
 check("protect", s == 200 and fitz.open("pdf", b).needs_pass); prot = b
 s, b, _ = post("/api/unlock", {"password": "sbagliata"}, [("file", "p.pdf", prot)]); check("unlock wrong -> 400", s == 400)

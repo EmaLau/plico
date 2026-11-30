@@ -1,5 +1,6 @@
 """Test dell'API con TestClient, senza container. Comprendono i casi dell'audit del 2026-11-12."""
 import asyncio
+import base64
 import io
 import time
 import zipfile
@@ -99,6 +100,26 @@ def test_pdf2img(client):
     assert len(zipfile.ZipFile(io.BytesIO(r.content)).namelist()) == 5
     r = client.post("/api/pdf2img", data={"format": "png", "dpi": "72", "ranges": "3"}, files=[up("a.pdf", PDF)])
     assert r.content[:4] == b"\x89PNG" and "x-dpi-reduced" not in r.headers
+
+
+def test_pdf2xopp(client):
+    import gzip
+    import xml.etree.ElementTree as ET
+    r = client.post("/api/pdf2xopp", data={"ranges": "2-3"}, files=[up("a.pdf", PDF)])
+    z = zipfile.ZipFile(io.BytesIO(r.content))
+    assert sorted(z.namelist()) == ["a.pdf", "a.xopp"]
+    assert pages(z.read("a.pdf")) == 2 and "Pagina 2" in fitz.open("pdf", z.read("a.pdf"))[0].get_text()
+    root = ET.fromstring(gzip.decompress(z.read("a.xopp")))
+    bgs = [p.find("background") for p in root.iter("page")]
+    assert root.tag == "xournal" and len(bgs) == 2
+    assert bgs[0].attrib == {"type": "pdf", "domain": "absolute", "filename": "a.pdf", "pageno": "1"}
+    assert bgs[1].get("pageno") == "2"
+    r = client.post("/api/pdf2xopp", data={"mode": "images", "dpi": "72"}, files=[up("a.pdf", PDF)])
+    assert "a.xopp" in r.headers["content-disposition"]
+    root = ET.fromstring(gzip.decompress(r.content))
+    imgs = list(root.iter("image"))
+    assert len(imgs) == 5 and base64.b64decode(imgs[0].text)[:4] == b"\x89PNG"
+    assert client.post("/api/pdf2xopp", data={"mode": "boh"}, files=[up("a.pdf", PDF)]).status_code == 400
 
 
 def test_protect_and_unlock(client):

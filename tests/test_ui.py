@@ -74,6 +74,7 @@ TOOLS = [
     ("comprimi", ["a.pdf"], None, r"KB|B|leggero|ottimizzato"),
     ("img2pdf", ["x.png", "y.png"], None, r"\.pdf"),
     ("pdf2img", ["a.pdf"], lambda p: p.wait_for_selector("#editor >> text=pagine"), r"\.zip"),
+    ("pdf2xopp", ["a.pdf"], None, r"xournal\.zip"),
     ("proteggi", ["a.pdf"], lambda p: (p.fill("#pw", "segreta"), p.fill("#pw2", "segreta")), r"protetto\.pdf"),
     ("timbra", ["a.pdf"], lambda p: p.fill("#wm", "BOZZA"), r"timbrato\.pdf"),
 ]

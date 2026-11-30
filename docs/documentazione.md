@@ -27,7 +27,7 @@ Plico è un insieme di strumenti PDF in una sola pagina web, sul tuo server. È 
 | Gruppo | Strumenti |
 |---|---|
 | Organizza | Unisci, Dividi, Estrai pagine, Riordina / ruota / elimina con le anteprime, Ruota |
-| Ottimizza e converti | Comprimi, Immagini → PDF, PDF → JPG/PNG, OCR, PDF/A-2, Scanner, Word/Excel/PowerPoint ↔ PDF (facoltativo) |
+| Ottimizza e converti | Comprimi, Immagini → PDF, PDF → JPG/PNG, PDF → Xournal++ (.xopp), OCR, PDF/A-2, Scanner, Word/Excel/PowerPoint ↔ PDF (facoltativo) |
 | Sicurezza | Proteggi (AES-256), Sblocca |
 | Modifica e firma | Numeri di pagina, intestazione e piè di pagina, filigrana di testo e immagine, Firma, Compila moduli, Annota, Oscura, Metadati |
 | Avanzati | Confronta, Ritaglia e ridimensiona, Più pagine per foglio e opuscolo, Estrai immagini e testo, Ripara, Più file e catene |

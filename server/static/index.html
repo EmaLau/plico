@@ -249,6 +249,7 @@ const I = {
   compress:'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
   img:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 8"/>',
   toimg:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h6"/>',
+  xopp:'<path d="M12 21H6V3h8l5 5v4"/><path d="M14 3v5h5"/><path d="M14 21l1-3 5-5 2 2-5 5z"/>',
   lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/><path d="M12 15v2"/>',
   stamp:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M11.5 12l-1 6M14.5 12l-1 6M9.5 14h6M9 16.5h6"/>',
   extract:'<path d="M13 3H6v18h12V8z"/><path d="M13 3v5h5"/><path d="M9 14h6M12 11l3 3-3 3"/>',
@@ -267,6 +268,7 @@ const TOOLS = [
   {id:"comprimi", g:"conv", ic:"compress", c:"#16a34a", t:"Comprimi PDF", d:"Riduci il peso del file scegliendo la qualità.", accept:".pdf"},
   {id:"img2pdf", g:"conv", ic:"img", c:"#0891b2", t:"Immagini in PDF", d:"JPG, PNG, WebP… in un PDF, una pagina per immagine.", multi:true, accept:"image/*,.pdf"},
   {id:"pdf2img", g:"conv", ic:"toimg", c:"#7c3aed", t:"PDF in immagini", d:"Esporta le pagine come PNG o JPG.", accept:".pdf"},
+  {id:"pdf2xopp", g:"conv", ic:"xopp", c:"#0f766e", t:"PDF in Xournal++", d:"Un file .xopp da annotare a mano con Xournal++.", accept:".pdf"},
   {id:"proteggi", g:"sec", ic:"lock", c:"#334155", t:"Proteggi / Sblocca", d:"Aggiungi una password (AES-256) o toglila.", accept:".pdf"},
   {id:"timbra", g:"sec", ic:"stamp", c:"#db2777", t:"Numeri pagina e filigrana", d:"Numera le pagine e/o aggiungi un testo in filigrana.", accept:".pdf"},
   {id:"ocr", g:"conv", ic:"ocr", c:"#0d9488", t:"OCR", d:"Rendi cercabile e copiabile il testo dei PDF scansionati.", accept:".pdf", needs:"ocr"},
@@ -289,8 +291,8 @@ const TOOLS = [
 // colori per gruppo (rosso Organizza, blu Converti, grigio Sicurezza, viola Modifica, verde acqua Avanzati);
 // le conversioni hanno il colore del formato di partenza e un'etichetta con quello di arrivo
 const GROUP_C = {org:"#e5322d", conv:"#2563eb", sec:"#334155", edit:"#7c3aed", adv:"#0d9488"};
-const SRC_C = {pdf2img:"#e5322d", pdf2office:"#e5322d", office:"#3b6fe0", img2pdf:"#c53aa0"};
-const PILLS = {img2pdf:["PDF","#e5322d"], pdf2img:["JPG","#c53aa0"], office:["PDF","#e5322d"], pdf2office:["DOCX","#3b6fe0"], pdfa:["PDF/A","#475569"]};
+const SRC_C = {pdf2img:"#e5322d", pdf2xopp:"#e5322d", pdf2office:"#e5322d", office:"#3b6fe0", img2pdf:"#c53aa0"};
+const PILLS = {img2pdf:["PDF","#e5322d"], pdf2img:["JPG","#c53aa0"], pdf2xopp:["XOPP","#0f766e"], office:["PDF","#e5322d"], pdf2office:["DOCX","#3b6fe0"], pdfa:["PDF/A","#475569"]};
 for (const t of TOOLS) t.c = SRC_C[t.id] || GROUP_C[t.g] || t.c;
 const pill = t => PILLS[t.id] ? `<i class="pill" style="background:${PILLS[t.id][1]}">${PILLS[t.id][0]}</i>` : "";
 const T = Object.fromEntries(TOOLS.map(t => [t.id, t]));
@@ -689,6 +691,10 @@ function renderOpts(keep) {
   if (id === "pdf2img") h = `<div class="row">${seg("ifmt", [["png", "PNG", "migliore qualità"], ["jpg", "JPG", "file più leggeri"]], "png")}</div>
       <div class="row"><label class="f">Risoluzione<select id="dpi"><option value="72">72 dpi · schermo</option><option value="150" selected>150 dpi · normale</option><option value="300">300 dpi · stampa</option><option value="600">600 dpi · massima</option></select></label>
       <label class="f">Solo queste pagine (vuoto = tutte)<input type="text" id="ranges" placeholder="es. 1, 3-5"></label></div>`;
+  if (id === "pdf2xopp") h = `<div class="row">${seg("xmode", [["pdf", "PDF come sfondo", "testo nitido · ZIP"], ["images", "Un solo file", "pagine come immagini"]], "pdf")}</div>
+      <div class="row"><label class="f">Risoluzione delle immagini<select id="dpi"><option value="100">100 dpi · leggero</option><option value="150" selected>150 dpi · normale</option><option value="300">300 dpi · nitido</option></select></label>
+      <label class="f">Solo queste pagine (vuoto = tutte)<input type="text" id="ranges" placeholder="es. 1, 3-5"></label></div>
+      <p class="hint">Con il PDF come sfondo ricevi uno ZIP: estrai il file .xopp e il PDF nella stessa cartella e apri il .xopp con Xournal++. La risoluzione conta solo con un solo file.</p>`;
   if (id === "proteggi") {
     const s = cur.pmode || "lock";
     h = seg("pmode", [["lock", "Proteggi", "aggiungi password"], ["unlock", "Sblocca", "togli password"]], s);
@@ -777,7 +783,7 @@ document.addEventListener("change", e => { if (e.target.matches("#logo, .rp, #cs
 function updateRun() {
   const b = $("#run"); if (!tool) return;
   const labels = {unisci:"Unisci PDF", dividi:"Dividi PDF", estrai:"Estrai pagine", riordina:"Salva nuovo ordine", ruota:"Applica rotazione", elimina:"Elimina pagine",
-    comprimi:"Comprimi PDF", img2pdf:"Crea PDF", pdf2img:"Converti in immagini", proteggi: segv("pmode") === "unlock" ? "Sblocca PDF" : "Proteggi PDF", timbra:"Applica", ocr:"Avvia l'OCR", office:"Converti in PDF", pdf2office:"Converti", pdfa:"Converti in PDF/A",
+    comprimi:"Comprimi PDF", img2pdf:"Crea PDF", pdf2img:"Converti in immagini", pdf2xopp:"Converti in .xopp", proteggi: segv("pmode") === "unlock" ? "Sblocca PDF" : "Proteggi PDF", timbra:"Applica", ocr:"Avvia l'OCR", office:"Converti in PDF", pdf2office:"Converti", pdfa:"Converti in PDF/A",
     scanner:"Crea PDF", firma:"Firma PDF", moduli:"Compila", annota:"Salva le annotazioni", oscura:"Oscura", metadati:"Salva",
     confronta:"Confronta", pagine:"Applica", nup:"Crea", estraiimg:"Estrai", ripara:"Ripara", catena:"Avvia"};
   b.textContent = labels[tool.id];
@@ -817,6 +823,7 @@ function request() {
     }
     case "comprimi": P("file", f0); P("level", segv("level")); P("gray", chk("gray")); return ["compress", fd];
     case "pdf2img": P("file", f0); P("format", segv("ifmt")); P("dpi", val("dpi")); P("ranges", val("ranges")); return ["pdf2img", fd];
+    case "pdf2xopp": P("file", f0); P("mode", segv("xmode")); P("dpi", val("dpi")); P("ranges", val("ranges")); return ["pdf2xopp", fd];
     case "proteggi":
       P("file", f0); P("password", val("pw"));
       if (segv("pmode") === "unlock") return ["unlock", fd];

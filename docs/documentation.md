@@ -27,7 +27,7 @@ Plico is a set of PDF tools on a single web page, running on your own server. It
 | Group | Tools |
 |---|---|
 | Organize | Merge, Split, Extract pages, Reorder / rotate / delete with thumbnails, Rotate |
-| Optimize and convert | Compress, Images → PDF, PDF → JPG/PNG, OCR, PDF/A-2, Scanner, Word/Excel/PowerPoint ↔ PDF (optional) |
+| Optimize and convert | Compress, Images → PDF, PDF → JPG/PNG, PDF → Xournal++ (.xopp), OCR, PDF/A-2, Scanner, Word/Excel/PowerPoint ↔ PDF (optional) |
 | Security | Protect (AES-256), Unlock |
 | Edit and sign | Page numbers, header/footer, text and image watermark, Sign, Fill forms, Annotate, Redact, Metadata |
 | Advanced | Compare, Crop and resize, N-up and booklet, Extract images and text, Repair, Batch and chains |

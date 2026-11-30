@@ -38,7 +38,7 @@ Both are checked before the upload is received. Without a key the API answers li
 | Permission | Endpoints |
 |---|---|
 | `info` | `/api/info`, `/api/thumbs` |
-| `merge`, `split`, `organize`, `rotate`, `compress`, `img2pdf`, `pdf2img`, `stamp` | the endpoint with the same name |
+| `merge`, `split`, `organize`, `rotate`, `compress`, `img2pdf`, `pdf2img`, `pdf2xopp`, `stamp` | the endpoint with the same name |
 | `protect` | `/api/protect`, `/api/unlock` |
 | `ocr`, `pdfa`, `repair`, `metadata`, `extract`, `pages`, `nup`, `sign`, `annotate`, `redact`, `compare`, `scan`, `office` | the endpoint with the same name |
 | `forms` | `/api/forms`, `/api/fill` |
@@ -59,6 +59,7 @@ Coordinates on a page (signature, annotations, redaction areas) are fractions of
 | `/api/compress` | `file`, `level` (`low`, `medium`, `high`), `gray` | PDF, never bigger than the original |
 | `/api/img2pdf` | `files`, `page` (`fit`, `a4`, `letter`), `margin` | PDF |
 | `/api/pdf2img` | `file`, `format` (`png`, `jpg`), `dpi` (150), `ranges` | image or ZIP |
+| `/api/pdf2xopp` | `file`, `mode` (`pdf`, `images`), `dpi` (150, only for `images`), `ranges` | Xournal++: ZIP with `.xopp` + PDF background, or one `.xopp` with embedded page images |
 | `/api/protect` | `file`, `password`, `owner` (random), `allow_print`, `allow_copy`, `allow_edit` | PDF, AES-256 |
 | `/api/unlock` | `file`, `password` | PDF |
 | `/api/stamp` | `file`, `numbers`, `num_pos`, `num_fmt` (`{n}`, `{tot}`), `num_start`, `num_size`, `num_skip_first`, `watermark`, `wm_size`, `wm_opacity`, `wm_angle`, `wm_color`, `header`, `footer` (`{n}`, `{tot}`, `{date}`, `{file}`), `hf_size`, `wm_image` (PNG/JPG), `wm_image_scale` | PDF |

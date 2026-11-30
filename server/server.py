@@ -18,6 +18,7 @@ intestazione facoltativa "apikey", obbligatoria fuori dalla pagina web se API_RE
   /api/img2pdf     files[]          -> PDF
   /api/pdf2img     file, format, dpi -> ZIP (o immagine se una pagina); X-Dpi-Reduced = pagine
                                         rese a dpi piu' bassi per non superare MAX_PAGE_MPX
+  /api/pdf2xopp    file, mode, dpi, ranges -> ZIP (.xopp + PDF) o .xopp con le pagine come immagini
   /api/protect     file, password   -> PDF (AES-256)
   /api/unlock      file, password   -> PDF
   /api/stamp       file, numbers..., watermark... -> PDF
@@ -464,6 +465,14 @@ async def img2pdf(files: list[UploadFile] = File(...), page: str = Form("fit"), 
 @tool("/api/pdf2img", "PDF in immagini", "pdf2img")
 async def pdf2img(file: UploadFile = File(...), format: str = Form("png"), dpi: int = Form(150), ranges: str = Form("")):
     return await one_file(file, ops.pdf2img, None, "base", format=format, dpi=dpi, ranges=ranges)
+
+
+@tool("/api/pdf2xopp", "PDF in Xournal++ (.xopp), da annotare a mano", "pdf2xopp",
+      "`mode`: `pdf` (predefinito) = ZIP con il file `.xopp` e il PDF come sfondo vettoriale (tienili nella stessa "
+      "cartella); `images` = un solo `.xopp` con le pagine incorporate come immagini PNG a `dpi` (36-300). "
+      "`ranges` = solo queste pagine.")
+async def pdf2xopp(file: UploadFile = File(...), mode: str = Form("pdf"), dpi: int = Form(150), ranges: str = Form("")):
+    return await one_file(file, ops.pdf2xopp, None, "base", mode=mode, dpi=dpi, ranges=ranges)
 
 
 @tool("/api/protect", "Proteggi con password (AES-256)", "protect")

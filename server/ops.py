@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import base64
 import difflib
+import gzip
 import io
 import json
 import math
@@ -20,6 +21,7 @@ import time
 import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path
+from xml.sax.saxutils import escape, quoteattr
 
 import fitz  # PyMuPDF
 import pikepdf
@@ -43,7 +45,7 @@ class Result:
 
 
 def media_for(path: Path) -> str:
-    return {".pdf": "application/pdf", ".zip": "application/zip", ".png": "image/png", ".jpg": "image/jpeg",
+    return {".pdf": "application/pdf", ".zip": "application/zip", ".png": "image/png", ".xopp": "application/x-xopp", ".jpg": "image/jpeg",
             ".txt": "text/plain; charset=utf-8", ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
             ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
             ".pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
@@ -371,6 +373,65 @@ def pdf2img(src: Path, out_dir: Path, format: str = "png", dpi: int = 150, range
             del pix
             outs.append(total.add(o))
     res = one_or_zip(out_dir, outs, f"{base}-immagini.zip")
+    if reduced:
+        res.headers["X-Dpi-Reduced"] = str(reduced)
+    return res
+
+
+def _xopp(pages: list[str], title: str) -> bytes:
+    """File Xournal++ (.xopp): XML compresso con gzip, il formato che Xournal++ salva da sempre."""
+    xml = ('<?xml version="1.0" standalone="no"?>\n<xournal creator="Plico" fileversion="4">\n'
+           f"<title>{escape(title)}</title>\n" + "".join(pages) + "</xournal>\n")
+    return gzip.compress(xml.encode("utf-8"), mtime=0)
+
+
+def pdf2xopp(src: Path, out_dir: Path, mode: str = "pdf", dpi: int = 150, ranges: str = "",
+             base: str = "documento") -> Result:
+    """PDF -> Xournal++. `pdf`: il PDF resta lo sfondo vettoriale (ZIP con .xopp e PDF, da tenere nella stessa
+    cartella); `images`: un solo .xopp con le pagine come immagini PNG incorporate (sotto uno strato per le note)."""
+    if mode not in ("pdf", "images"):
+        fail("Modalita' sconosciuta")
+    dpi = max(36, min(int(dpi), 300))
+    xopp = out_dir / f"{base}.xopp"
+    with open_pdf(src) as doc:
+        sel = page_list(ranges, doc.page_count)
+        out, total, reduced = [], Output(), 0
+        if mode == "pdf":
+            pdf_out = out_dir / f"{base}.pdf"
+            if sel == list(range(doc.page_count)):
+                shutil.copyfile(src, pdf_out)
+            else:
+                with fitz.open() as part:
+                    for i in sel:
+                        part.insert_pdf(doc, from_page=i, to_page=i)
+                    finish_pdf(part, pdf_out)
+            for k, i in enumerate(sel):
+                r = doc[i].rect
+                # il nome del PDF e' relativo: Xournal++ lo cerca nella cartella del .xopp
+                bg = (f'<background type="pdf" domain="absolute" filename={quoteattr(pdf_out.name)} pageno="{k + 1}"/>'
+                      if k == 0 else f'<background type="pdf" pageno="{k + 1}"/>')
+                out.append(f'<page width="{r.width:.2f}" height="{r.height:.2f}">{bg}<layer/></page>\n')
+            xopp.write_bytes(_xopp(out, base))
+            total.add(pdf_out)
+            total.add(xopp)
+            return Result(zip_files(out_dir, [xopp, pdf_out], f"{base}-xournal.zip"), "application/zip")
+        for i in sel:
+            page = doc[i]
+            r = page.rect
+            page_dpi = safe_dpi(page, dpi)
+            reduced += page_dpi < dpi
+            png = page.get_pixmap(dpi=page_dpi, alpha=False).tobytes("png")
+            total.size += len(png) * 4 // 3  # in base64; il gzip finale non lo riduce quasi
+            if total.size > MAX_OUT:
+                fail(f"Il risultato supera {MAX_OUT >> 20} MB: scegli meno pagine o una risoluzione piu' bassa", 413)
+            img = base64.b64encode(png).decode()
+            del png
+            out.append(f'<page width="{r.width:.2f}" height="{r.height:.2f}">'
+                       '<background type="solid" color="#ffffffff" style="plain"/>'
+                       f'<layer name="PDF"><image left="0" top="0" right="{r.width:.2f}" bottom="{r.height:.2f}">'
+                       f'{img}</image></layer><layer name="Note"/></page>\n')
+    xopp.write_bytes(_xopp(out, base))
+    res = Result(xopp, "application/x-xopp")
     if reduced:
         res.headers["X-Dpi-Reduced"] = str(reduced)
     return res

@@ -36,6 +36,7 @@ PERMISSIONS = {
     "compress": "Comprimi",
     "img2pdf": "Immagini in PDF",
     "pdf2img": "PDF in immagini",
+    "pdf2xopp": "PDF in Xournal++",
     "protect": "Proteggi e sblocca",
     "stamp": "Numeri di pagina e filigrana",
     "ocr": "OCR (testo ricercabile)",

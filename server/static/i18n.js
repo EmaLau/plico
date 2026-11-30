@@ -28,6 +28,7 @@ const PLICO_I18N = (() => {
     "Comprimi PDF": "Compress PDF", "Riduci il peso del file scegliendo la qualità.": "Make the file smaller by choosing the quality.",
     "Immagini in PDF": "Images to PDF", "JPG, PNG, WebP… in un PDF, una pagina per immagine.": "JPG, PNG, WebP… into a PDF, one page per image.",
     "PDF in immagini": "PDF to images", "Esporta le pagine come PNG o JPG.": "Export the pages as PNG or JPG.",
+    "PDF in Xournal++": "PDF to Xournal++", "Un file .xopp da annotare a mano con Xournal++.": "A .xopp file to annotate by hand in Xournal++.",
     "Proteggi / Sblocca": "Protect / Unlock", "Aggiungi una password (AES-256) o toglila.": "Add a password (AES-256) or remove it.",
     "Numeri pagina e filigrana": "Page numbers and watermark", "Numera le pagine e/o aggiungi un testo in filigrana.": "Number the pages and/or add a text watermark.",
     // caricamento file
@@ -59,6 +60,11 @@ const PLICO_I18N = (() => {
     "Dimensione pagina": "Page size", "Come l'immagine": "Same as the image", "Lettera (US)": "Letter (US)",
     "Margine": "Margin", "Nessuno": "None", "Piccolo": "Small", "Grande": "Large",
     "Puoi aggiungere anche PDF: vengono inseriti così come sono.": "You can add PDFs too: they are inserted as they are.",
+    "PDF come sfondo": "PDF as background", "testo nitido · ZIP": "sharp text · ZIP",
+    "Un solo file": "Single file", "pagine come immagini": "pages as images", "Risoluzione delle immagini": "Image resolution",
+    "100 dpi · leggero": "100 dpi · light", "300 dpi · nitido": "300 dpi · sharp",
+    "Con il PDF come sfondo ricevi uno ZIP: estrai il file .xopp e il PDF nella stessa cartella e apri il .xopp con Xournal++. La risoluzione conta solo con un solo file.":
+      "With the PDF as background you get a ZIP: extract the .xopp file and the PDF into the same folder and open the .xopp in Xournal++. The resolution only matters for a single file.",
     "migliore qualità": "best quality", "file più leggeri": "smaller files", "Risoluzione": "Resolution",
     "72 dpi · schermo": "72 dpi · screen", "150 dpi · normale": "150 dpi · normal", "300 dpi · stampa": "300 dpi · print",
     "600 dpi · massima": "600 dpi · maximum", "Solo queste pagine (vuoto = tutte)": "Only these pages (empty = all)",
@@ -78,7 +84,7 @@ const PLICO_I18N = (() => {
     "Diagonale": "Diagonal", "Orizzontale": "Horizontal", "Verticale": "Vertical", "Colore": "Color",
     // pulsante e invio
     "Salva nuovo ordine": "Save new order", "Applica rotazione": "Apply rotation", "Crea PDF": "Create PDF",
-    "Converti in immagini": "Convert to images", "Sblocca PDF": "Unlock PDF", "Proteggi PDF": "Protect PDF", "Applica": "Apply",
+    "Converti in immagini": "Convert to images", "Converti in .xopp": "Convert to .xopp", "Sblocca PDF": "Unlock PDF", "Proteggi PDF": "Protect PDF", "Applica": "Apply",
     "Le due password non coincidono.": "The two passwords don't match.", "Invio al server…": "Uploading…",
     "Elaborazione in corso…": "Processing…", "Connessione al server persa. Controlla la rete e riprova.": "Connection to the server lost. Check the network and try again.",
     "Il file è pronto": "Your file is ready", "Scarica": "Download", "Ricomincia": "Start over",
