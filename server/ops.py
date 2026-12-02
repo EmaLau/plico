@@ -210,6 +210,21 @@ def thumbs(src: Path, width: int = 160, pages: str = "") -> dict:
         return {"pages": out}
 
 
+def _pillow_rgb(path: Path):
+    """Apre con Pillow (anche HEIC, se c'è pi_heif) i formati che MuPDF e OpenCV non leggono; immagine RGB."""
+    from PIL import Image
+    try:
+        import pi_heif
+        pi_heif.register_heif_opener()
+    except ImportError:
+        pass
+    try:
+        with Image.open(path) as im:
+            return im.convert("RGB")
+    except Exception:
+        fail(f"Immagine non leggibile: {path.name}")
+
+
 def image_doc(path: Path, page: str = "fit", margin: float = 0) -> fitz.Document:
     """Un'immagine -> documento PDF di una pagina (pagina grande come l'immagine, oppure A4)."""
     try:
@@ -221,18 +236,8 @@ def image_doc(path: Path, page: str = "fit", margin: float = 0) -> fitz.Document
         img.close()
     except Exception:
         # formati che MuPDF non apre (es. HEIC dei telefoni, webp vecchi): passiamo da Pillow
-        from PIL import Image
-        try:
-            import pi_heif
-            pi_heif.register_heif_opener()
-        except ImportError:
-            pass
-        try:
-            with Image.open(path) as im:
-                buf = io.BytesIO()
-                im.convert("RGB").save(buf, "PDF", resolution=72)
-        except Exception:
-            fail(f"Immagine non leggibile: {path.name}")
+        buf = io.BytesIO()
+        _pillow_rgb(path).save(buf, "PDF", resolution=72)
         return fitz.open("pdf", buf.getvalue())
     src = fitz.open("pdf", pdfbytes)
     if page == "fit" and not margin:
@@ -933,83 +938,97 @@ def redact(src: Path, out_dir: Path, terms: str = "", presets: str = "", areas="
 
 # ---------------------------------------------------------------- confronto
 
+def _page_diff(da, db, i: int, dpi: int):
+    """Differenze della pagina i: parole tolte, parole aggiunte, immagini delle due pagine e zone diverse."""
+    from PIL import Image, ImageChops
+    ta = da[i].get_text("words") if i < da.page_count else []
+    tb = db[i].get_text("words") if i < db.page_count else []
+    wa, wb = [w[4] for w in ta], [w[4] for w in tb]
+    sm = difflib.SequenceMatcher(None, wa, wb, autojunk=False)
+    removed = [w for op, i1, i2, j1, j2 in sm.get_opcodes() if op in ("delete", "replace") for w in wa[i1:i2]]
+    added = [w for op, i1, i2, j1, j2 in sm.get_opcodes() if op in ("insert", "replace") for w in wb[j1:j2]]
+    imgs = []
+    for d in (da, db):
+        if i < d.page_count:
+            pix = d[i].get_pixmap(dpi=safe_dpi(d[i], dpi), alpha=False)
+            imgs.append(Image.frombytes("RGB", (pix.width, pix.height), pix.samples))
+        else:
+            imgs.append(None)
+    boxes = []
+    if imgs[0] and imgs[1]:
+        ib = imgs[1].resize(imgs[0].size)
+        diff = ImageChops.difference(imgs[0], ib).convert("L").point(lambda v: 255 if v > 40 else 0)
+        step = 24
+        for y in range(0, diff.height, step):
+            for x in range(0, diff.width, step):
+                if diff.crop((x, y, x + step, y + step)).getbbox():
+                    boxes.append((x / diff.width, y / diff.height, (x + step) / diff.width, (y + step) / diff.height))
+    return removed, added, imgs, boxes
+
+
+def _compare_cover(out, a: Path, b: Path, da, db, changed: list, summary: list, font):
+    """Pagina di riepilogo del confronto."""
+    W, H = fitz.paper_size("a4")
+    cover = out.new_page(width=W, height=H)
+    y = 60
+    lines = [("Confronto tra due PDF", 20), (f"A: {a.name} ({da.page_count} pagine)", 11),
+             (f"B: {b.name} ({db.page_count} pagine)", 11), ("", 8),
+             ("Nessuna differenza trovata." if not changed else
+              f"Pagine con differenze: {', '.join(str(i + 1) for i in changed)}", 12)]
+    for i, removed, added, _, boxes in summary[:40]:
+        lines.append((f"Pagina {i + 1}: {len(removed)} parole tolte, {len(added)} aggiunte, {len(boxes)} zone diverse", 10))
+        if removed:
+            lines.append(("  − " + " ".join(removed)[:180], 8))
+        if added:
+            lines.append(("  + " + " ".join(added)[:180], 8))
+    for text, size in lines:
+        if y > H - 50:
+            break
+        if text:
+            tw = fitz.TextWriter(cover.rect)
+            tw.append((50, y), text, font=font, fontsize=size)
+            tw.write_text(cover, color=(0.85, 0.1, 0.1) if text.startswith("  −") else
+                          (0.1, 0.55, 0.2) if text.startswith("  +") else (0.1, 0.1, 0.1))
+        y += size * 1.6
+
+
+def _compare_sheets(out, da, db, summary: list, font):
+    """Le pagine diverse affiancate (A a sinistra, B a destra) con le zone cambiate in rosso."""
+    W, H = fitz.paper_size("a4")
+    for i, removed, added, imgs, boxes in summary:
+        sheet = out.new_page(width=H, height=W)
+        half = H / 2
+        for slot, (d, label) in enumerate(((da, "A"), (db, "B"))):
+            x0 = slot * half
+            tw = fitz.TextWriter(sheet.rect)
+            tw.append((x0 + 20, 24), f"{label} · pagina {i + 1}", font=font, fontsize=10)
+            tw.write_text(sheet)
+            if i < d.page_count:
+                area = fitz.Rect(x0 + 16, 34, x0 + half - 16, W - 16)
+                sheet.show_pdf_page(area, d, i, keep_proportion=True)
+                pr = d[i].rect
+                s = min(area.width / pr.width, area.height / pr.height)
+                ox = area.x0 + (area.width - pr.width * s) / 2
+                oy = area.y0 + (area.height - pr.height * s) / 2
+                for bx in boxes:
+                    r = fitz.Rect(ox + bx[0] * pr.width * s, oy + bx[1] * pr.height * s,
+                                  ox + bx[2] * pr.width * s, oy + bx[3] * pr.height * s)
+                    sheet.draw_rect(r, color=None, fill=(1, 0, 0), fill_opacity=0.25, overlay=True)
+
+
 def compare(a: Path, b: Path, out_dir: Path, dpi: int = 72) -> Result:
     """Rapporto PDF: riepilogo, parole aggiunte/tolte per pagina e le pagine affiancate con le differenze in rosso."""
-    from PIL import Image, ImageChops
     res = out_dir / "confronto.pdf"
     font = text_font()
     with open_pdf(a) as da, open_pdf(b) as db, fitz.open() as out:
-        n = max(da.page_count, db.page_count)
         changed, summary = [], []
-        for i in range(n):
-            ta = da[i].get_text("words") if i < da.page_count else []
-            tb = db[i].get_text("words") if i < db.page_count else []
-            wa, wb = [w[4] for w in ta], [w[4] for w in tb]
-            sm = difflib.SequenceMatcher(None, wa, wb, autojunk=False)
-            removed = [w for op, i1, i2, j1, j2 in sm.get_opcodes() if op in ("delete", "replace") for w in wa[i1:i2]]
-            added = [w for op, i1, i2, j1, j2 in sm.get_opcodes() if op in ("insert", "replace") for w in wb[j1:j2]]
-            imgs = []
-            for d in (da, db):
-                if i < d.page_count:
-                    pix = d[i].get_pixmap(dpi=safe_dpi(d[i], dpi), alpha=False)
-                    imgs.append(Image.frombytes("RGB", (pix.width, pix.height), pix.samples))
-                else:
-                    imgs.append(None)
-            boxes = []
-            if imgs[0] and imgs[1]:
-                ib = imgs[1].resize(imgs[0].size)
-                diff = ImageChops.difference(imgs[0], ib).convert("L").point(lambda v: 255 if v > 40 else 0)
-                step = 24
-                for y in range(0, diff.height, step):
-                    for x in range(0, diff.width, step):
-                        if diff.crop((x, y, x + step, y + step)).getbbox():
-                            boxes.append((x / diff.width, y / diff.height, (x + step) / diff.width, (y + step) / diff.height))
+        for i in range(max(da.page_count, db.page_count)):
+            removed, added, imgs, boxes = _page_diff(da, db, i, dpi)
             if removed or added or boxes or not (imgs[0] and imgs[1]):
                 changed.append(i)
                 summary.append((i, removed, added, imgs, boxes))
-        # pagina di riepilogo
-        W, H = fitz.paper_size("a4")
-        cover = out.new_page(width=W, height=H)
-        y = 60
-        lines = [("Confronto tra due PDF", 20), (f"A: {a.name} ({da.page_count} pagine)", 11),
-                 (f"B: {b.name} ({db.page_count} pagine)", 11), ("", 8),
-                 ("Nessuna differenza trovata." if not changed else
-                  f"Pagine con differenze: {', '.join(str(i + 1) for i in changed)}", 12)]
-        for i, removed, added, _, boxes in summary[:40]:
-            lines.append((f"Pagina {i + 1}: {len(removed)} parole tolte, {len(added)} aggiunte, {len(boxes)} zone diverse", 10))
-            if removed:
-                lines.append(("  − " + " ".join(removed)[:180], 8))
-            if added:
-                lines.append(("  + " + " ".join(added)[:180], 8))
-        for text, size in lines:
-            if y > H - 50:
-                break
-            if text:
-                tw = fitz.TextWriter(cover.rect)
-                tw.append((50, y), text, font=font, fontsize=size)
-                tw.write_text(cover, color=(0.85, 0.1, 0.1) if text.startswith("  −") else
-                              (0.1, 0.55, 0.2) if text.startswith("  +") else (0.1, 0.1, 0.1))
-            y += size * 1.6
-        # pagine affiancate
-        for i, removed, added, imgs, boxes in summary:
-            sheet = out.new_page(width=H, height=W)
-            half = H / 2
-            for slot, (d, label) in enumerate(((da, "A"), (db, "B"))):
-                x0 = slot * half
-                tw = fitz.TextWriter(sheet.rect)
-                tw.append((x0 + 20, 24), f"{label} · pagina {i + 1}", font=font, fontsize=10)
-                tw.write_text(sheet)
-                if i < d.page_count:
-                    area = fitz.Rect(x0 + 16, 34, x0 + half - 16, W - 16)
-                    sheet.show_pdf_page(area, d, i, keep_proportion=True)
-                    pr = d[i].rect
-                    s = min(area.width / pr.width, area.height / pr.height)
-                    ox = area.x0 + (area.width - pr.width * s) / 2
-                    oy = area.y0 + (area.height - pr.height * s) / 2
-                    for bx in boxes:
-                        r = fitz.Rect(ox + bx[0] * pr.width * s, oy + bx[1] * pr.height * s,
-                                      ox + bx[2] * pr.width * s, oy + bx[3] * pr.height * s)
-                        sheet.draw_rect(r, color=None, fill=(1, 0, 0), fill_opacity=0.25, overlay=True)
+        _compare_cover(out, a, b, da, db, changed, summary, font)
+        _compare_sheets(out, da, db, summary, font)
         finish_pdf(out, res)
     return Result(res, headers={"X-Pages-Changed": str(len(changed))})
 
@@ -1022,17 +1041,7 @@ def _scan_image(path: Path, mode: str):
     data = np.frombuffer(path.read_bytes(), np.uint8)
     img = cv2.imdecode(data, cv2.IMREAD_COLOR)
     if img is None:  # HEIC e altri formati: passiamo da Pillow
-        from PIL import Image
-        try:
-            import pi_heif
-            pi_heif.register_heif_opener()
-        except ImportError:
-            pass
-        try:
-            with Image.open(path) as im:
-                img = cv2.cvtColor(np.array(im.convert("RGB")), cv2.COLOR_RGB2BGR)
-        except Exception:
-            fail(f"Immagine non leggibile: {path.name}")
+        img = cv2.cvtColor(np.array(_pillow_rgb(path)), cv2.COLOR_RGB2BGR)
     h, w = img.shape[:2]
     scale = 1000 / max(h, w)
     small = cv2.resize(img, (int(w * scale), int(h * scale))) if scale < 1 else img.copy()
