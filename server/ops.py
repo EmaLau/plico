@@ -322,6 +322,10 @@ def rotate(src: Path, out_dir: Path, angle: int = 90, pages: str = "") -> Result
 
 
 GS_LEVELS = {"low": ("/ebook", 220), "medium": ("/ebook", 150), "high": ("/screen", 72)}
+# Scansioni in bianco e nero (1 bit, di solito CCITT G4 a 300 dpi): sono gia' compatte, quindi l'unico modo
+# di alleggerirle e' abbassare la risoluzione. Ghostscript la abbassa solo se il rapporto supera 1,5
+# (300 -> 200 non basta), quindi i valori sono 150 e 100: il testo resta leggibile, il file pesa meta' o meno.
+GS_MONO_DPI = {"low": 300, "medium": 150, "high": 100}
 
 
 def compress(src: Path, out_dir: Path, level: str = "medium", gray: bool = False) -> Result:
@@ -334,7 +338,7 @@ def compress(src: Path, out_dir: Path, level: str = "medium", gray: bool = False
            f"-dPDFSETTINGS={preset}", "-dDetectDuplicateImages=true", "-dCompressFonts=true",
            "-dDownsampleColorImages=true", f"-dColorImageResolution={dpi}",
            "-dDownsampleGrayImages=true", f"-dGrayImageResolution={dpi}",
-           "-dDownsampleMonoImages=true", f"-dMonoImageResolution={max(dpi * 2, 300)}"]
+           "-dDownsampleMonoImages=true", f"-dMonoImageResolution={GS_MONO_DPI[level]}"]
     if gray:
         cmd += ["-sColorConversionStrategy=Gray", "-dProcessColorModel=/DeviceGray"]
     r = run(cmd + [f"-sOutputFile={res}", str(src)], "Ghostscript", 1800)

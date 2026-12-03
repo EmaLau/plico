@@ -374,3 +374,42 @@ def test_docs_page(client):
     r = client.get("/docs", headers={"Accept-Language": "it-IT,it;q=0.9"})
     assert "<title>Plico — Documentazione</title>" in r.text
     assert "https://github.com/EmaLau/plico/blob/main/docs/api.md" in r.text
+
+
+def mono_scan_pdf(n=3):
+    """Pagine A4 come una scansione in bianco e nero: immagine 1 bit a 300 dpi in CCITT G4, DeviceGray."""
+    from PIL import Image, ImageDraw
+    pdf = pikepdf.Pdf.new()
+    for i in range(n):
+        im = Image.new("1", (2480, 3508), 1)
+        d = ImageDraw.Draw(im)
+        for y in range(200, 3300, 60):
+            for x in range(200, 2200, 90):
+                d.rectangle([x, y, x + 20 + (x * y + i) % 50, y + 30], fill=0)
+        buf = io.BytesIO()
+        im.save(buf, "TIFF", compression="group4", tiffinfo={278: 3508})  # una sola striscia
+        tif = Image.open(buf)
+        off, cnt = tif.tag_v2[273][0], tif.tag_v2[279][0]
+        g4 = buf.getvalue()[off:off + cnt]
+        img = pikepdf.Stream(pdf, g4, Type=pikepdf.Name.XObject, Subtype=pikepdf.Name.Image, Width=2480,
+                             Height=3508, BitsPerComponent=1, ColorSpace=pikepdf.Name.DeviceGray,
+                             Filter=pikepdf.Name.CCITTFaxDecode,
+                             DecodeParms=pikepdf.Dictionary(K=-1, Columns=2480, Rows=3508, BlackIs1=False))
+        page = pikepdf.Page(pikepdf.Dictionary(Type=pikepdf.Name.Page, MediaBox=[0, 0, 595, 842],
+                                               Resources=pikepdf.Dictionary(XObject=pikepdf.Dictionary(Im0=img))))
+        pdf.pages.append(page)
+        pdf.pages[-1].Contents = pdf.make_stream(b"q 595 0 0 842 0 0 cm /Im0 Do Q")
+    buf = io.BytesIO()
+    pdf.save(buf)
+    return buf.getvalue()
+
+
+@pytest.mark.parametrize("level", ["medium", "high"])
+def test_compress_mono_scan(client, level):
+    """Le scansioni 1 bit non scendevano mai sotto i 300 dpi: il file restava uguale (Tanenbaum, 119 MB)."""
+    src = mono_scan_pdf()
+    r = client.post("/api/compress", data={"level": level}, files=[up("s.pdf", src)])
+    assert r.status_code == 200 and pages(r.content) == 3
+    assert int(r.headers["x-size-after"]) < int(r.headers["x-size-before"])
+    d = fitz.open("pdf", r.content)
+    assert d.extract_image(d[0].get_images()[0][0])["width"] < 2480
