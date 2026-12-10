@@ -7,6 +7,7 @@ Gli errori per l'utente sono HTTPException (messaggio in italiano, tradotto da i
 from __future__ import annotations
 
 import base64
+import contextlib
 import difflib
 import gzip
 import io
@@ -387,11 +388,16 @@ def pdf2img(src: Path, out_dir: Path, format: str = "png", dpi: int = 150, range
     return res
 
 
-def _xopp(pages: list[str], title: str) -> bytes:
-    """File Xournal++ (.xopp): XML compresso con gzip, il formato che Xournal++ salva da sempre."""
-    xml = ('<?xml version="1.0" standalone="no"?>\n<xournal creator="Plico" fileversion="4">\n'
-           f"<title>{escape(title)}</title>\n" + "".join(pages) + "</xournal>\n")
-    return gzip.compress(xml.encode("utf-8"), mtime=0)
+@contextlib.contextmanager
+def _xopp(path: Path, title: str):
+    """File Xournal++ (.xopp): XML compresso con gzip, il formato che Xournal++ salva da sempre. Da' la funzione
+    che aggiunge una pagina: si scrive man mano, perche' tante pagine come immagini non stanno in memoria."""
+    with open(path, "wb") as raw, gzip.GzipFile(filename="", mode="wb", fileobj=raw, compresslevel=6, mtime=0) as z:
+        add = lambda text: z.write(text.encode("utf-8"))
+        add('<?xml version="1.0" standalone="no"?>\n<xournal creator="Plico" fileversion="4">\n'
+            f"<title>{escape(title)}</title>\n")
+        yield add
+        add("</xournal>\n")
 
 
 def pdf2xopp(src: Path, out_dir: Path, mode: str = "pdf", dpi: int = 150, ranges: str = "",
@@ -404,7 +410,7 @@ def pdf2xopp(src: Path, out_dir: Path, mode: str = "pdf", dpi: int = 150, ranges
     xopp = out_dir / f"{base}.xopp"
     with open_pdf(src) as doc:
         sel = page_list(ranges, doc.page_count)
-        out, total, reduced = [], Output(), 0
+        total, reduced = Output(), 0
         if mode == "pdf":
             pdf_out = out_dir / f"{base}.pdf"
             if sel == list(range(doc.page_count)):
@@ -414,32 +420,31 @@ def pdf2xopp(src: Path, out_dir: Path, mode: str = "pdf", dpi: int = 150, ranges
                     for i in sel:
                         part.insert_pdf(doc, from_page=i, to_page=i)
                     finish_pdf(part, pdf_out)
-            for k, i in enumerate(sel):
-                r = doc[i].rect
-                # il nome del PDF e' relativo: Xournal++ lo cerca nella cartella del .xopp
-                bg = (f'<background type="pdf" domain="absolute" filename={quoteattr(pdf_out.name)} pageno="{k + 1}"/>'
-                      if k == 0 else f'<background type="pdf" pageno="{k + 1}"/>')
-                out.append(f'<page width="{r.width:.2f}" height="{r.height:.2f}">{bg}<layer/></page>\n')
-            xopp.write_bytes(_xopp(out, base))
+            with _xopp(xopp, base) as add:
+                for k, i in enumerate(sel):
+                    r = doc[i].rect
+                    # il nome del PDF e' relativo: Xournal++ lo cerca nella cartella del .xopp
+                    bg = (f'<background type="pdf" domain="absolute" filename={quoteattr(pdf_out.name)} pageno="{k + 1}"/>'
+                          if k == 0 else f'<background type="pdf" pageno="{k + 1}"/>')
+                    add(f'<page width="{r.width:.2f}" height="{r.height:.2f}">{bg}<layer/></page>\n')
             total.add(pdf_out)
             total.add(xopp)
             return Result(zip_files(out_dir, [xopp, pdf_out], f"{base}-xournal.zip"), "application/zip")
-        for i in sel:
-            page = doc[i]
-            r = page.rect
-            page_dpi = safe_dpi(page, dpi)
-            reduced += page_dpi < dpi
-            png = page.get_pixmap(dpi=page_dpi, alpha=False).tobytes("png")
-            total.size += len(png) * 4 // 3  # in base64; il gzip finale non lo riduce quasi
-            if total.size > MAX_OUT:
-                fail(f"Il risultato supera {MAX_OUT >> 20} MB: scegli meno pagine o una risoluzione piu' bassa", 413)
-            img = base64.b64encode(png).decode()
-            del png
-            out.append(f'<page width="{r.width:.2f}" height="{r.height:.2f}">'
-                       '<background type="solid" color="#ffffffff" style="plain"/>'
-                       f'<layer name="PDF"><image left="0" top="0" right="{r.width:.2f}" bottom="{r.height:.2f}">'
-                       f'{img}</image></layer><layer name="Note"/></page>\n')
-    xopp.write_bytes(_xopp(out, base))
+        with _xopp(xopp, base) as add:
+            for i in sel:
+                page = doc[i]
+                r = page.rect
+                page_dpi = safe_dpi(page, dpi)
+                reduced += page_dpi < dpi
+                png = page.get_pixmap(dpi=page_dpi, alpha=False).tobytes("png")
+                total.size += len(png) * 4 // 3  # in base64; il gzip finale non lo riduce quasi
+                if total.size > MAX_OUT:
+                    fail(f"Il risultato supera {MAX_OUT >> 20} MB: scegli meno pagine o una risoluzione piu' bassa", 413)
+                add(f'<page width="{r.width:.2f}" height="{r.height:.2f}">'
+                    '<background type="solid" color="#ffffffff" style="plain"/>'
+                    f'<layer name="PDF"><image left="0" top="0" right="{r.width:.2f}" bottom="{r.height:.2f}">')
+                add(base64.b64encode(png).decode())
+                add('</image></layer><layer name="Note"/></page>\n')
     res = Result(xopp, "application/x-xopp")
     if reduced:
         res.headers["X-Dpi-Reduced"] = str(reduced)
@@ -897,6 +902,9 @@ REDACT_PRESETS = {
 }
 
 
+REDACT_FLUSH = 15  # pagine oscurate tra un salvataggio e l'altro
+
+
 def redact(src: Path, out_dir: Path, terms: str = "", presets: str = "", areas="[]", regex: str = "",
            clean_metadata: bool = True) -> Result:
     """Oscuramento vero: il testo sotto i riquadri viene tolto dal file, non solo coperto."""
@@ -915,10 +923,12 @@ def redact(src: Path, out_dir: Path, terms: str = "", presets: str = "", areas="
     rx = [re.compile(p) for p in pats]
     if not words and not rx and not areas:
         fail("Scrivi cosa oscurare o disegna le aree")
-    count = 0
+    count = touched = 0
     res = out_dir / "oscurato.pdf"
-    with open_pdf(src) as doc:
-        for page in doc:
+    doc, part = open_pdf(src), None
+    try:
+        for n in range(doc.page_count):
+            page = doc[n]
             hits = [r for w in words for r in page.search_for(w)]
             if rx:
                 for wd in page.get_text("words"):
@@ -926,17 +936,32 @@ def redact(src: Path, out_dir: Path, terms: str = "", presets: str = "", areas="
                     if any(r.fullmatch(token) or r.fullmatch(wd[4]) for r in rx):
                         hits.append(fitz.Rect(wd[:4]))
             for a in areas or []:
-                if int(a.get("page", -1)) == page.number:
+                if int(a.get("page", -1)) == n:
                     hits.append(frac_rect(page, a["box"]))
+            if not hits:
+                continue
             for r in hits:
                 page.add_redact_annot(r, fill=(0, 0, 0))
-            if hits:
-                page.apply_redactions(images=fitz.PDF_REDACT_IMAGE_PIXELS)
-                count += len(hits)
+            page.apply_redactions(images=fitz.PDF_REDACT_IMAGE_PIXELS)
+            count += len(hits)
+            touched += 1
+            # le immagini ritoccate restano in memoria non compresse (una pagina scansionata: 25 MB e piu'):
+            # ogni tanto si salva e si riapre dal disco
+            if touched % REDACT_FLUSH == 0:
+                page, old, part = None, part, out_dir / f"oscurato-{touched}.pdf"
+                doc.save(part, garbage=1, deflate=True)
+                doc.close()
+                doc = open_pdf(part)
+                if old:
+                    old.unlink()
         if clean_metadata:
             doc.set_metadata({})
             doc.del_xml_metadata()
         doc.save(res, garbage=4, deflate=True, clean=True)
+    finally:
+        doc.close()
+        if part:
+            part.unlink(missing_ok=True)
     return Result(res, headers={"X-Redactions": str(count)})
 
 

@@ -1,7 +1,9 @@
 """Test delle funzioni della fase 4 (OCR, firma, moduli, annotazioni, oscuramento, confronto, pagine,
 opuscolo, riparazione, PDF/A, metadati, estrazione, scanner, catene, Office, cartella magica)."""
+import gzip
 import io
 import json
+import os
 import shutil
 import zipfile
 from pathlib import Path
@@ -445,3 +447,35 @@ def test_converter_result(client, monkeypatch, tmp_path):
     assert "Relazione%20finale.pdf" in r.headers["content-disposition"]
     assert calls == [f"/api/jobs/{jid}", f"/api/jobs/{jid}/download"]
     assert client.post("/api/converter-result", data={"job": "../etc"}).status_code == 400
+
+
+def test_xopp_images_written_page_by_page(tmp_path):
+    """Le pagine come immagini vanno sul disco una alla volta: tutte insieme riempivano la memoria."""
+    import tracemalloc
+
+    import ops
+    with fitz.open() as d:
+        for _ in range(12):
+            p = d.new_page(width=595, height=842)
+            p.insert_image(p.rect, pixmap=fitz.Pixmap(fitz.csRGB, 500, 700, os.urandom(500 * 700 * 3), False))
+        d.save(tmp_path / "foto.pdf")
+    tracemalloc.start()
+    try:
+        res = ops.pdf2xopp(tmp_path / "foto.pdf", tmp_path, "images", 72)
+        peak = tracemalloc.get_traced_memory()[1]
+    finally:
+        tracemalloc.stop()
+    assert gzip.decompress(res.path.read_bytes()).count(b"<page ") == 12
+    assert peak < res.path.stat().st_size  # prima: piu' del doppio del risultato
+
+
+def test_redact_many_pages(tmp_path, monkeypatch):
+    """Con tante pagine si salva e si riapre a meta' lavoro: il risultato non deve cambiare."""
+    import ops
+    monkeypatch.setattr(ops, "REDACT_FLUSH", 2)
+    (tmp_path / "a.pdf").write_bytes(make_pdf(5))
+    res = ops.redact(tmp_path / "a.pdf", tmp_path, "Pagina", areas=[{"page": 4, "box": [0, 0, 0.5, 0.5]}])
+    with fitz.open(res.path) as d:
+        assert d.page_count == 5 and not any("Pagina" in p.get_text() for p in d)
+    assert int(res.headers["X-Redactions"]) >= 6
+    assert sorted(p.name for p in tmp_path.glob("*.pdf")) == ["a.pdf", "oscurato.pdf"]
