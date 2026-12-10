@@ -27,9 +27,9 @@ Plico è un insieme di strumenti PDF in una sola pagina web, sul tuo server. È 
 | Gruppo | Strumenti |
 |---|---|
 | Organizza | Unisci, Dividi, Estrai pagine, Riordina / ruota / elimina con le anteprime, Ruota |
-| Ottimizza e converti | Comprimi, Immagini → PDF, PDF → JPG/PNG, PDF → Xournal++ (.xopp), OCR, PDF/A-2, Scanner, Word/Excel/PowerPoint ↔ PDF (facoltativo) |
-| Sicurezza | Proteggi (AES-256), Sblocca |
-| Modifica e firma | Numeri di pagina, intestazione e piè di pagina, filigrana di testo e immagine, Firma, Compila moduli, Annota, Oscura, Metadati |
+| Converti | Comprimi, Immagini → PDF, PDF → JPG/PNG, PDF → Xournal++ (.xopp), OCR, PDF/A-2, Scanner, Word/Excel/PowerPoint ↔ PDF (facoltativo) |
+| Sicurezza | Proteggi (AES-256), Sblocca, Oscura, Metadati |
+| Modifica | Numeri di pagina, intestazione e piè di pagina, filigrana di testo e immagine, Firma, Compila moduli, Annota |
 | Avanzati | Confronta, Ritaglia e ridimensiona, Più pagine per foglio e opuscolo, Estrai immagini e testo, Ripara, Più file e catene |
 | Integrazioni | Chiavi API, app Nextcloud, cartella magica in Nextcloud (tutte facoltative) |
 
@@ -122,7 +122,7 @@ I due interruttori (`PLICO_ADMIN_LOGIN`, `API_REQUIRE_KEY`) danno solo il valore
 
 # Uso della pagina web
 
-La pagina iniziale mostra ogni strumento come una scheda, divisi nei gruppi della tabella sopra. Lo strumento si apre nella stessa pagina; i file si aggiungono trascinandoli o con il pulsante, e il risultato si scarica da solo.
+Si può partire dal file o dallo strumento. Se scegli prima il file, la pagina mostra solo gli strumenti che lo accettano. Altrimenti all'inizio ci sono gli strumenti più usati; gli altri si trovano con la ricerca o con i gruppi della tabella sopra. Lo strumento si apre nella stessa pagina e la barra in basso dice cosa manca, avvia il lavoro, mostra l'avanzamento e permette di annullare. Alla fine si scarica il risultato o si continua con un altro strumento sullo stesso file.
 
 - **Anteprime.** Riordina, Dividi, Firma, Annota e Oscura mostrano le pagine, come piccoli JPEG da `/api/thumbs`.
 - **Lingua.** La pagina segue la lingua del browser e ha un selettore IT / EN, ricordato nel browser. Anche gli errori dell'API seguono questa scelta (`Accept-Language`).
@@ -256,7 +256,7 @@ I testi della pagina sono in `server/static/i18n.js` (italiano e inglese). Gli e
 
 ## La pagina della documentazione
 
-Questa guida si apre anche dall'app, su `/docs` (in italiano o in inglese, secondo `?lang=` o la lingua del browser), con il pulsante *Documentazione* in alto nella pagina. Durante la build dell'immagine un primo stadio con pandoc trasforma `docs/documentazione.md` e `docs/documentation.md` in `docs-it.html` e `docs-en.html`, con `docs/web/build.sh`, `template.html` e `style.html`; pandoc non finisce nell'immagine finale. Senza quei file (per esempio avviando il server dai sorgenti) `/docs` risponde `404`. Per generarli in locale: `sh docs/web/build.sh server/static`.
+Questa guida si apre anche dall'app, su `/docs` (in italiano o in inglese, secondo `?lang=` o la lingua del browser), con il link *Guida* in alto nella pagina. Durante la build dell'immagine un primo stadio con pandoc trasforma `docs/documentazione.md` e `docs/documentation.md` in `docs-it.html` e `docs-en.html`, con `docs/web/build.sh`, `template.html` e `style.html`; pandoc non finisce nell'immagine finale. Senza quei file (per esempio avviando il server dai sorgenti) `/docs` risponde `404`. Per generarli in locale: `sh docs/web/build.sh server/static`.
 
 # Sicurezza e privacy
 

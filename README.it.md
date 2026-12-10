@@ -20,9 +20,9 @@ L'interfaccia è in italiano e in inglese: segue la lingua del browser e si camb
 | Gruppo | Strumenti |
 |---|---|
 | Organizza | Unisci (anche PDF e immagini insieme), Dividi, Estrai pagine, Riordina / ruota / elimina con le miniature |
-| Ottimizza e converti | Comprimi, Immagini → PDF, PDF → JPG/PNG, **OCR** (italiano e inglese), **PDF/A-2**, **Scanner** da telefono (bordi trovati e pagina raddrizzata), **Word, Excel, PowerPoint ↔ PDF** tramite il [Convertitore universale](https://github.com/EmaLau/universal-converter), facoltativo |
-| Sicurezza | Proteggi con password (AES-256), Sblocca |
-| Modifica e firma | Numeri di pagina, **intestazione e piè di pagina** con `{n}`, `{tot}`, `{date}`, `{file}`, filigrana di testo e **logo**; **Firma** disegnata o da immagine; **Compila moduli**; **Annota**; **Oscura** (il testo viene tolto davvero); **Metadati** e pulizia dei dati nascosti |
+| Converti | Comprimi, Immagini → PDF, PDF → JPG/PNG, **OCR** (italiano e inglese), **PDF/A-2**, **Scanner** da telefono (bordi trovati e pagina raddrizzata), **Word, Excel, PowerPoint ↔ PDF** tramite il [Convertitore universale](https://github.com/EmaLau/universal-converter), facoltativo |
+| Sicurezza | Proteggi con password (AES-256), Sblocca; **Oscura** (il testo viene tolto davvero); **Metadati** e pulizia dei dati nascosti |
+| Modifica | Numeri di pagina, **intestazione e piè di pagina** con `{n}`, `{tot}`, `{date}`, `{file}`, filigrana di testo e **logo**; **Firma** disegnata o da immagine; **Compila moduli**; **Annota** |
 | Avanzati | **Confronta** due PDF, **Ritaglia e ridimensiona** (tutto in A4, margini, ritaglio automatico), **Più pagine per foglio e opuscolo**, **Estrai immagini e testo**, **Ripara**, **Più file e catene** (anche salvate) |
 | Integrazioni | Chiavi API come in Gokapi, **app Nextcloud** (tasto destro → *Strumenti PDF*), **cartella magica** in Nextcloud (facoltative). Guida all'API e ai Comandi rapidi di iPhone in [docs/api.md](docs/api.md) |
 

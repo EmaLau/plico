@@ -27,9 +27,9 @@ Plico is a set of PDF tools on a single web page, running on your own server. It
 | Group | Tools |
 |---|---|
 | Organize | Merge, Split, Extract pages, Reorder / rotate / delete with thumbnails, Rotate |
-| Optimize and convert | Compress, Images → PDF, PDF → JPG/PNG, PDF → Xournal++ (.xopp), OCR, PDF/A-2, Scanner, Word/Excel/PowerPoint ↔ PDF (optional) |
-| Security | Protect (AES-256), Unlock |
-| Edit and sign | Page numbers, header/footer, text and image watermark, Sign, Fill forms, Annotate, Redact, Metadata |
+| Convert | Compress, Images → PDF, PDF → JPG/PNG, PDF → Xournal++ (.xopp), OCR, PDF/A-2, Scanner, Word/Excel/PowerPoint ↔ PDF (optional) |
+| Security | Protect (AES-256), Unlock, Redact, Metadata |
+| Edit | Page numbers, header/footer, text and image watermark, Sign, Fill forms, Annotate |
 | Advanced | Compare, Crop and resize, N-up and booklet, Extract images and text, Repair, Batch and chains |
 | Integrations | API keys, Nextcloud app, Nextcloud magic folder (all optional) |
 
@@ -122,7 +122,7 @@ The two switches (`PLICO_ADMIN_LOGIN`, `API_REQUIRE_KEY`) are only *initial* val
 
 # Using the web page
 
-The home page shows every tool as a card, grouped as in the table above. A tool opens on the same page; files are added by dragging them or with the button, and the result downloads by itself.
+You can start from a file or from a tool. If you choose the file first, the page shows only the tools that accept it. Otherwise it starts with the most used tools; the others are found with the search or with the groups in the table above. A tool opens on the same page, and the bar at the bottom says what is missing, starts the job, shows the progress and lets you cancel. At the end you download the result or continue with another tool on the same file.
 
 - **Thumbnails.** Reorder, Split, Sign, Annotate and Redact show the pages. They come from `/api/thumbs` as small JPEGs.
 - **Language.** The page follows the browser language and has an IT / EN switch, remembered in the browser. API errors are translated with the same choice (`Accept-Language`).
@@ -256,7 +256,7 @@ The page texts are in `server/static/i18n.js` (Italian and English). API errors 
 
 ## The documentation page
 
-This guide is also served by the app at `/docs` (Italian or English, from `?lang=` or the browser language), opened with the *Documentation* button at the top of the page. While the image is built, a first stage with pandoc turns `docs/documentazione.md` and `docs/documentation.md` into `docs-it.html` and `docs-en.html` with `docs/web/build.sh`, `template.html` and `style.html`; pandoc does not end up in the final image. Without those files (e.g. running the server from the sources) `/docs` answers `404`. To build them locally: `sh docs/web/build.sh server/static`.
+This guide is also served by the app at `/docs` (Italian or English, from `?lang=` or the browser language), opened with the *Guide* link at the top of the page. While the image is built, a first stage with pandoc turns `docs/documentazione.md` and `docs/documentation.md` into `docs-it.html` and `docs-en.html` with `docs/web/build.sh`, `template.html` and `style.html`; pandoc does not end up in the final image. Without those files (e.g. running the server from the sources) `/docs` answers `404`. To build them locally: `sh docs/web/build.sh server/static`.
 
 # Security and privacy
 

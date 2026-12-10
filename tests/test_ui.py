@@ -48,7 +48,7 @@ def page(browser, live_server):
 def run_tool(page, tool, names, files, prepare=None):
     page.goto(page.url.split("#")[0] + "#" + tool)
     with page.expect_file_chooser() as fc:
-        page.click("#dz")
+        page.click("#dzPick")
     fc.value.set_files([str(files / n) for n in names])
     if prepare:
         prepare(page)
@@ -56,7 +56,7 @@ def run_tool(page, tool, names, files, prepare=None):
     page.click("#run")
     page.wait_for_selector("#done:not(.hidden)", timeout=60000)
     assert page.locator("#err").text_content() == ""
-    return page.locator("#doneTxt").text_content()
+    return page.locator("#doneName").text_content() + " · " + page.locator("#doneTxt").text_content()
 
 
 def first_thumb(page):
@@ -73,7 +73,7 @@ TOOLS = [
     ("elimina", ["a.pdf"], first_thumb, r"\.pdf"),
     ("comprimi", ["a.pdf"], None, r"KB|B|leggero|ottimizzato"),
     ("img2pdf", ["x.png", "y.png"], None, r"\.pdf"),
-    ("pdf2img", ["a.pdf"], lambda p: p.wait_for_selector("#editor >> text=pagine"), r"\.zip"),
+    ("pdf2img", ["a.pdf"], lambda p: p.wait_for_selector("#files >> text=pagine"), r"\.zip"),
     ("pdf2xopp", ["a.pdf"], None, r"xournal\.zip"),
     ("proteggi", ["a.pdf"], lambda p: (p.fill("#pw", "segreta"), p.fill("#pw2", "segreta")), r"protetto\.pdf"),
     ("timbra", ["a.pdf"], lambda p: p.fill("#wm", "BOZZA"), r"timbrato\.pdf"),
@@ -86,6 +86,8 @@ def test_tool(page, files, tool, names, prepare, expect):
 
 
 def test_home_lists_all_tools(page):
+    assert page.locator("a.tool").count() <= 9  # all'inizio solo quelli in evidenza
+    page.click("#filters [data-g=all]")
     assert page.locator("a.tool").count() >= 23  # 27 strumenti, meno quelli facoltativi non attivi
 
 
@@ -129,7 +131,7 @@ def test_language_switch_and_english_tool(browser, live_server, files):
     # un errore del server arriva in inglese
     pg.goto(live_server + "/#dividi")
     with pg.expect_file_chooser() as fc:
-        pg.click("#dz")
+        pg.click("#dzPick")
     fc.value.set_files(str(files / "a.pdf"))
     pg.fill("#ranges", "99")
     pg.click("#run")
@@ -225,3 +227,73 @@ def test_admin_chains(page, live_server):
     page.locator("#chains .key", has_text="Prova UI").wait_for()
     assert page.locator("#chains .key").count() == n + 1
     assert "Comprimi → Numeri di pagina" in page.locator("#chains").text_content()
+
+
+def test_home_file_first(page, files):
+    """Dalla home: prima il file, poi solo gli strumenti che lo accettano."""
+    def choose(*names):
+        with page.expect_file_chooser() as fc:
+            page.click("#heroPick")
+        fc.value.set_files([str(files / n) for n in names])
+        page.wait_for_selector("#picked li")
+    tools = lambda: set(page.eval_on_selector_all("#grid a.tool", "a => a.map(x => x.getAttribute('href').slice(1))"))
+    choose("a.pdf", "b.pdf")
+    assert tools() == {"unisci", "img2pdf", "confronta", "catena"}
+    page.click("#picked button >> nth=1")
+    page.click("#picked button")
+    page.wait_for_selector("#heroDrop:not(.hidden)")
+    choose("x.png")
+    assert tools() == {"unisci", "img2pdf", "scanner"}
+    page.click("#grid a[href='#img2pdf']")
+    page.wait_for_selector("#run:not([disabled])")
+    assert "x.png" in page.locator("#files").text_content()
+
+
+def test_search(page):
+    page.fill("#q", "word")  # inizio di parola: non trova "password"
+    assert "Proteggi" not in page.locator("#grid").text_content()
+    page.fill("#q", "qwerty")
+    assert page.locator("#none").text_content() == "Nessuno strumento trovato."
+
+
+def test_cancel_and_continue(page, files):
+    page.route("**/api/compress", lambda r: None)  # il server non risponde: si puo' annullare
+    page.goto(page.url.split("#")[0] + "#comprimi")
+    page.set_input_files("#fileIn", str(files / "a.pdf"))
+    page.click("#run")
+    page.click("#stop")
+    page.wait_for_selector("#run:not([disabled])")
+    assert page.locator("#bar").is_hidden()
+    page.unroute("**/api/compress")
+    page.click("#run")
+    page.wait_for_selector("#done:not(.hidden)")
+    page.click("#nextGrid a[href='#dividi']")
+    page.wait_for_selector("#files >> text=4 pagine")
+
+
+def test_unreadable_file_and_form_without_fields(browser, live_server, files, tmp_path):
+    (tmp_path / "rotto.pdf").write_bytes(b"non e' un pdf")
+    pg = browser.new_page(locale="it-IT")
+    pg.goto(live_server + "/#elimina")
+    pg.set_input_files("#fileIn", str(tmp_path / "rotto.pdf"))
+    pg.wait_for_selector("#err:not(:empty)")
+    assert pg.locator("#barTxt").text_content() == "Scegli un altro file"
+    pg.click("#files [data-a=rm]")
+    assert pg.locator("#err").text_content() == ""
+    pg.goto(live_server + "/#moduli")
+    pg.set_input_files("#fileIn", str(files / "a.pdf"))
+    pg.wait_for_selector("#err:has-text('non ha campi')")
+    assert pg.locator("#run").is_disabled() and "Leggo" not in pg.locator("#opts").text_content()
+    pg.close()
+
+
+def test_phone_width(browser, live_server, files):
+    ctx = browser.new_context(locale="it-IT", viewport={"width": 360, "height": 740}, is_mobile=True, has_touch=True)
+    pg = ctx.new_page()
+    for tool in ("", "unisci", "riordina", "firma", "annota", "oscura", "timbra", "dividi", "proteggi", "catena"):
+        pg.goto(live_server + "/#" + tool)
+        if tool:
+            pg.set_input_files("#fileIn", str(files / "a.pdf"))
+            pg.wait_for_timeout(400)
+        assert pg.evaluate("document.documentElement.scrollWidth") <= 360, tool
+    ctx.close()
