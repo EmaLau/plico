@@ -22,7 +22,7 @@ const PLICO_I18N = (() => {
     "PDF, immagini o documenti Office. Va bene qualsiasi punto della pagina.": "PDFs, images or Office documents. Anywhere on the page works.",
     "PDF o immagini. Va bene qualsiasi punto della pagina.": "PDFs or images. Anywhere on the page works.",
     "Tutto resta sul tuo server: i file si cancellano appena scarichi il risultato.": "Everything stays on your server: files are deleted as soon as you download the result.",
-    "Strumenti": "Tools", "Cerca uno strumento": "Search for a tool", "Cerca: firma, word, password…": "Search: sign, word, password…", "Categorie": "Categories", "In evidenza": "Featured",
+    "Strumenti": "Tools", "Cerca uno strumento": "Search for a tool", "Cerca: firma, word, password…": "Search: sign, word, password…", "Categorie": "Categories", "In evidenza": "Featured", "Vai al contenuto": "Skip to content",
     "Tutti": "All", "Modifica": "Edit", "Sicurezza": "Security", "Avanzati": "Advanced", "Nessuno strumento trovato.": "No tools found.",
     "Nessuno strumento può aprire questi file insieme.": "No tool can open these files together.", "Scegli le pagine da togliere.": "Choose the pages to remove.",
     "Cambia l'ordine delle pagine.": "Change the order of the pages.", "Trascina qui un PDF": "Drop a PDF here", "Trascina qui i PDF": "Drop your PDFs here",

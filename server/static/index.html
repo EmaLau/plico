@@ -3,25 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f2f3f7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#10141c" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fffdf7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
 <title>Plico</title>
 <script src="static/i18n.js"></script>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='r' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f05252'/%3E%3Cstop offset='1' stop-color='%23c81e1e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url%28%23r%29'/%3E%3Cpath d='M21 13h15l9 9v29H21z' fill='%23fff'/%3E%3Cpath d='M36 13v9h9' fill='none' stroke='%23fecaca' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cpath d='M27 33h12M27 40h12' stroke='%23e5322d' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23d32b26'/%3E%3Cpath d='M21 13h15l9 9v29H21z' fill='%23fffdf7'/%3E%3Cpath d='M36 13v9h9' fill='none' stroke='%23ffc9c2' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cpath d='M27 33h12M27 40h12' stroke='%23d32b26' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
 /* Stesso stile di Portale utenti, Control Center e Convertitore; il rosso di Plico resta solo all'azione principale */
 :root{
   color-scheme:light dark;
-  --bg:#f2f3f7; --surface:#fff; --fill:#e9ecf3; --fill-hover:#dde2ec; --text:#18202e; --muted:#566176; --line:#dfe3ec;
-  --accent:#d32b26; --accent-hover:#b5211d; --link:#1d4fd0; --sel:#2563eb; --soft:#e8effd;
-  --ok:#136c34; --err:#b91c1c; --err-soft:#fdecec; --glass:rgba(255,255,255,.76); --track:#e9ecf3; --knob:#fff; --radius:20px;
+  /* Generati da colori-progetti (~/.claude/skills-progetti/colori-progetti): carta, inchiostro, tipi di file e rosso di Plico */
+  --carta: light-dark(#fffdf7, #121212);
+  --inchiostro: light-dark(#161616, #f4f4f4);
+  --tenue: light-dark(#5a5a5a, #a8a8a8);
+  --riga: light-dark(#ece6d6, #2a2a2a);
+  --fondo2: light-dark(#f4efe2, #1c1c1c);
+  --file-pdf: light-dark(#ff9a7e, #8a3a26);
+  --file-documento: light-dark(#8ccbff, #1b5684);
+  --file-foglio: light-dark(#97e6ae, #1f5e33);
+  --file-presentazione: light-dark(#ffd84d, #6e5800);
+  --file-immagine: light-dark(#cfbfff, #48398a);
+  --file-audio-video: light-dark(#f1e3c6, #4a3d22);
+  --firma: light-dark(#d32b26, #d83d34);
+  --su-firma: light-dark(#ffffff, #ffffff);
+  --firma-testo: light-dark(#b33830, #e8796c);
+  --firma-tenue: light-dark(#feebe8, #3b1c18);
+  --firma-forte: light-dark(#932c25, #ffa195);
+  --su-file:light-dark(#161616,#f6f6f6);
+  /* nomi usati dal resto della pagina. La scelta delle pagine e' in inchiostro, non in rosso: il rosso e' gia' "da eliminare" */
+  --bg:var(--carta); --surface:var(--carta); --fill:var(--fondo2); --fill-hover:color-mix(in oklab,var(--fondo2) 88%,var(--inchiostro));
+  --text:var(--inchiostro); --muted:var(--tenue); --line:var(--riga);
+  --accent:var(--firma); --accent-hover:color-mix(in oklab,var(--firma) 86%,#000); --link:var(--firma-testo); --soft:var(--fondo2);
+  --sel:var(--inchiostro); --on-sel:var(--carta);
+  --ok:light-dark(#136c34,#4ade80); --err:light-dark(#b91c1c,#ff9a9a); --err-soft:light-dark(#fdecec,#3b1f27);
+  --glass:color-mix(in srgb,var(--carta) 80%,transparent); --track:var(--fondo2); --knob:var(--carta); --radius:20px;
 }
-@media (prefers-color-scheme:dark){:root{
-  --bg:#10141c; --surface:#1a202d; --fill:#2a3345; --fill-hover:#354058; --text:#eef2f8; --muted:#a7b2c5; --line:#2c3547;
-  --accent:#d93a35; --accent-hover:#e24a45; --link:#8fb1ff; --sel:#5b8cff; --soft:#1c2846;
-  --ok:#4ade80; --err:#ff9a9a; --err-soft:#3b1f27; --glass:rgba(32,39,54,.76); --track:#10141c; --knob:#354058;
-}}
-@media (prefers-contrast:more){:root{--muted:var(--text);--line:currentColor}}
+@media (prefers-contrast:more){:root{--muted:var(--text);--line:currentColor;--link:var(--firma-forte)}}
 *{box-sizing:border-box}
 .hidden,[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
@@ -35,14 +52,14 @@ main{max-width:1040px;margin:0 auto;padding:32px max(20px,env(safe-area-inset-ri
 main.hasbar{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 
 /* barra in alto */
-.top{position:sticky;top:0;z-index:6;background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%)}
+.top{position:sticky;top:0;z-index:6;border-bottom:1.5px solid var(--line);background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%)}
 .top .in{max-width:1040px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 10px max(20px,env(safe-area-inset-left));display:flex;align-items:center;gap:4px}
 .brand{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--text);text-decoration:none;font-size:1.0625rem;font-weight:700;letter-spacing:-.01em}
 .sp{flex:1}
 .navlink{display:inline-flex;align-items:center;min-height:36px;padding:4px 12px;border-radius:99px;color:var(--text);text-decoration:none;font-size:.9375rem;font-weight:500}
-.lang{display:flex;margin-left:8px;padding:3px;border-radius:99px;background:var(--track)}
+.lang{display:flex;margin-left:8px;padding:2px;border-radius:99px;border:1.5px solid var(--line)}
 .lang button{border:0;background:none;min-width:40px;min-height:30px;border-radius:99px;font-size:.875rem;font-weight:600;color:var(--muted);cursor:pointer}
-.lang button.on{background:var(--knob);color:var(--text)}
+.lang button.on{background:var(--accent);color:var(--su-firma)}
 
 h1{font-size:clamp(1.875rem,4.5vw,2.5rem);line-height:1.1;margin:0;letter-spacing:-.022em;text-wrap:balance}
 h2{font-size:1.375rem;line-height:1.25;letter-spacing:-.012em;margin:0}
@@ -54,7 +71,7 @@ h2{font-size:1.375rem;line-height:1.25;letter-spacing:-.012em;margin:0}
 .thead .ic{width:56px;height:56px;border-radius:15px} .thead .ic svg{width:30px;height:30px}
 .thead p{margin:4px 0 0;color:var(--muted);text-wrap:pretty}
 
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none;min-height:44px;padding:8px 18px;border:0;border-radius:99px;background:var(--accent);color:#fff;font-weight:600;text-decoration:none;cursor:pointer;white-space:nowrap;transition:transform .12s ease-out,background-color .12s ease-out}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none;min-height:44px;padding:8px 18px;border:0;border-radius:12px;background:var(--accent);color:var(--su-firma);font-weight:650;text-decoration:none;cursor:pointer;white-space:nowrap;transition:transform .12s ease-out,background-color .12s ease-out}
 .btn.ghost{background:var(--fill);color:var(--text)} .btn.plain{background:none;color:var(--link);padding-inline:10px}
 .btn.small{font-size:.9375rem;padding-inline:15px} .btn svg{width:18px;height:18px}
 .btn:active{transform:scale(.96)} .btn:disabled{opacity:.45;cursor:default;transform:none}
@@ -62,20 +79,22 @@ h2{font-size:1.375rem;line-height:1.25;letter-spacing:-.012em;margin:0}
 .ibtn svg{width:20px;height:20px} .ibtn:active{background:var(--fill)} .ibtn:disabled{opacity:.3}
 
 /* caricamento */
-.drop{width:100%;margin-top:24px;background:var(--surface);border:1px solid var(--line);border-radius:28px;padding:40px 24px 28px;text-align:center;transition:background-color .15s ease-out,box-shadow .15s ease-out}
-.dragging-file::after{content:"";position:fixed;inset:8px;z-index:20;border:3px solid var(--sel);border-radius:24px;pointer-events:none}
-.dragging-file .drop{background:var(--soft);box-shadow:0 0 0 3px var(--sel)}
-.drop .art{display:block;margin:0 auto 14px;width:64px;height:64px}
+.drop{width:100%;margin-top:22px;background:var(--fill);border-radius:24px;padding:24px 26px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:18px;align-items:center;transition:background-color .15s ease-out,box-shadow .15s ease-out}
+.dragging-file::after{content:"";position:fixed;inset:8px;z-index:20;border:3px solid var(--accent);border-radius:24px;pointer-events:none}
+.dragging-file .drop{background:var(--firma-tenue);box-shadow:0 0 0 3px var(--accent)}
+.drop .art{display:none}
 .drop .t{font-size:1.25rem;font-weight:600;letter-spacing:-.01em;margin:0}
-.drop .s{margin:4px 0 20px;color:var(--muted)}
-.priv{display:flex;justify-content:center;gap:8px;margin:22px 0 0;font-size:.875rem;line-height:1.45;color:var(--muted);text-align:left}
+.drop .s{margin:4px 0 0;color:var(--muted)}
+.drop>.btn{grid-column:2;grid-row:1/3}
+.priv{grid-column:1/-1;display:flex;gap:8px;margin:16px 0 0;padding-top:12px;border-top:1.5px solid color-mix(in oklab,var(--line) 70%,var(--inchiostro) 8%);font-size:.875rem;line-height:1.45;color:var(--muted)}
 .priv svg{flex:none;width:17px;height:17px;margin-top:1px}
 .drop.small{padding:20px;border-radius:var(--radius);margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:16px;text-align:left}
-.drop.small .art,.drop.small .priv{display:none} .drop.small .t{font-size:1rem} .drop.small .s{margin:0;font-size:.875rem}
+.drop.small .priv{display:none} .drop.small .t{font-size:1rem} .drop.small .s{margin:0;font-size:.875rem}
+.drop.small .btn{background:var(--carta);color:var(--text)}
 
-.ic{position:relative;flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff}
+.ic{position:relative;flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--su-file)}
 .ic svg{width:24px;height:24px}
-.ic .pill{position:absolute;right:-7px;bottom:-5px;padding:1px 5px;border-radius:6px;border:2px solid var(--surface);font-style:normal;font-size:.6875rem;line-height:1.25;font-weight:700;letter-spacing:.02em;color:#fff}
+.ic .pill{position:absolute;right:-7px;bottom:-5px;padding:1px 5px;border-radius:6px;border:2px solid var(--surface);font-style:normal;font-size:.6875rem;line-height:1.25;font-weight:700;letter-spacing:.02em;color:var(--su-file);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 .ic:has(.pill) svg{margin-bottom:5px}
 .thead .ic .pill{border-color:var(--bg)}
 
@@ -94,16 +113,21 @@ h2{font-size:1.375rem;line-height:1.25;letter-spacing:-.012em;margin:0}
 .search{position:relative} .search svg{position:absolute;left:13px;top:13px;width:18px;height:18px;color:var(--muted);pointer-events:none}
 .search input{width:100%;min-height:44px;border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:8px 14px 8px 40px;font-size:1rem}
 ::placeholder{color:var(--muted);opacity:1}
-.chips{display:flex;gap:8px}
-#filters{overflow-x:auto;scrollbar-width:none;margin:0 -20px 16px;padding:4px 20px} #filters::-webkit-scrollbar,.modes::-webkit-scrollbar,.strip::-webkit-scrollbar{display:none}
 .chip,.mode{flex:none;min-height:40px;padding:6px 16px;border:0;border-radius:99px;background:var(--fill);color:var(--text);font-size:.9375rem;font-weight:500;cursor:pointer;transition:transform .12s ease-out}
-.chip[aria-pressed=true],.mode.on{background:var(--text);color:var(--bg);font-weight:600}
-.chip:active,.mode:active{transform:scale(.96)}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.tool{display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;align-items:center;min-height:76px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:inherit;text-decoration:none;transition:transform .12s ease-out,background-color .12s ease-out}
-.tool:active{transform:scale(.98)}
-.tool h3{margin:0;font-size:1rem;font-weight:600;line-height:1.3}
-.tool p{margin:2px 0 0;font-size:.875rem;line-height:1.35;color:var(--muted)}
+.modes::-webkit-scrollbar,.strip::-webkit-scrollbar{display:none}
+.mode.on{background:var(--text);color:var(--bg);font-weight:600}
+.mode:active{transform:scale(.96)}
+/* un blocco colorato per categoria, gli strumenti come pastiglie: si vedono tutti senza filtri */
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;align-items:start}
+.gruppo{border-radius:20px;padding:16px 16px 18px;color:var(--su-file)}
+.gruppo h3{margin:0 0 10px;font-size:1rem;font-weight:700}
+.gruppo :focus-visible{outline-color:var(--su-file)}
+.gruppo ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.tool{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:6px 13px;border-radius:99px;background:color-mix(in srgb,var(--su-file) 9%,transparent);color:inherit;font-size:.9375rem;text-decoration:none;cursor:pointer;transition:transform .16s cubic-bezier(.23,1,.32,1),background-color .15s ease-out}
+.tool:active{transform:scale(.97)}
+.tool b{font-weight:600} .tool .va{font-size:.8125rem;opacity:.7}
+.skip{position:absolute;left:12px;top:-60px;z-index:10;padding:10px 14px;border-radius:12px;background:var(--accent);color:var(--su-firma);font-weight:650;text-decoration:none}
+.skip:focus-visible{top:12px}
 .empty{color:var(--muted);margin:8px 0}
 
 /* opzioni: una scheda, campi grandi */
@@ -142,8 +166,8 @@ fieldset:first-child{border-top:0;padding-top:0} legend{float:left;width:100%;pa
 .pg.del .thumb{opacity:.4}
 .pg img{display:block;max-width:110px;max-height:140px}
 .pg .lbl{font-size:.875rem;color:var(--muted);font-variant-numeric:tabular-nums}
-.mk{position:absolute;z-index:1;top:8px;right:8px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--sel)}
-.pg.del .mk{background:#b91c1c} .mk svg{width:16px;height:16px}
+.mk{position:absolute;z-index:1;top:8px;right:8px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:var(--on-sel);background:var(--sel)}
+.pg.del .mk{background:var(--err);color:var(--err-soft)} .mk svg{width:16px;height:16px}
 
 /* pagina grande: firma, annotazioni, oscuramento */
 .sigpad{display:grid;gap:10px;justify-items:start}
@@ -164,11 +188,10 @@ fieldset:first-child{border-top:0;padding-top:0} legend{float:left;width:100%;pa
 .okic{width:64px;height:64px;margin:0 auto 14px;color:var(--ok)} .okic svg{width:100%;height:100%}
 .done>p{margin:6px 0 0;color:var(--muted);overflow-wrap:anywhere}
 .done .go{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:22px}
-.next .chips{flex-wrap:wrap}
 
 /* azione principale, avanzamento ed errori: sempre in vista */
 .dockw{position:fixed;z-index:5;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(640px,calc(100vw - 32px));display:grid;gap:8px}
-.dock{position:relative;display:flex;align-items:center;gap:8px;min-height:62px;padding:8px 8px 8px 22px;border:1px solid var(--line);border-radius:99px;overflow:hidden;background:var(--glass);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);box-shadow:0 8px 30px rgba(10,16,28,.16)}
+.dock{position:relative;display:flex;align-items:center;gap:8px;min-height:62px;padding:8px 8px 8px 22px;border:1.5px solid var(--line);border-radius:20px;overflow:hidden;background:var(--glass);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);box-shadow:0 8px 30px rgba(10,16,28,.16)}
 .dock .st{flex:1;min-width:0;font-size:.9375rem;font-weight:600;line-height:1.3;font-variant-numeric:tabular-nums}
 .err{display:flex;gap:10px;align-items:flex-start;background:var(--err-soft);color:var(--err);border-radius:16px;padding:12px 16px;font-size:.9375rem;font-weight:500;line-height:1.4;box-shadow:0 4px 18px rgba(10,16,28,.12)}
 .err:empty{display:none}
@@ -182,16 +205,13 @@ footer{margin-top:44px;color:var(--muted);font-size:.875rem;text-align:center}
 
 @media (hover:hover) and (pointer:fine){
   .btn:hover{background:var(--accent-hover)} .btn:disabled:hover{background:var(--accent)} .btn.ghost:hover{background:var(--fill-hover)} .btn.plain:hover,.ibtn:hover,.navlink:hover{background:var(--fill)}
-  .tool:hover{background:color-mix(in srgb,var(--fill) 45%,var(--surface))} .chip[aria-pressed=false]:hover,.next .chip:hover,.mode:not(.on):hover{background:var(--fill-hover)}
+  .tool:hover{background:color-mix(in srgb,var(--su-file) 17%,transparent)} .mode:not(.on):hover{background:var(--fill-hover)}
 }
-@media (max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){
   main{padding-top:20px;padding-left:16px;padding-right:16px} .top .in{padding-left:16px;padding-right:16px}
   .navlink{padding-inline:8px;min-height:44px} .lang button{min-height:38px}
-  .drop:not(.small){padding:28px 16px 22px;margin-top:20px} .drop:not(.small) .btn{width:100%}
-  .find{grid-template-columns:1fr;margin-top:32px} #filters{margin-inline:-16px;padding-inline:16px}
-  .grid{grid-template-columns:1fr;gap:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:0 16px} .grid:empty{display:none}
-  .tool{border:0;border-radius:0;padding:12px 0;background:none!important} .tool+.tool{border-top:1px solid var(--line)}
+  .drop:not(.small){padding:22px 18px 16px;margin-top:20px;grid-template-columns:1fr} .drop:not(.small)>.btn{grid-column:1;grid-row:auto;width:100%;margin-top:16px}
+  .find{grid-template-columns:1fr;margin-top:32px}
   .opts,#editor{padding:16px} .modes{margin-inline:-16px;padding-inline:16px}
   .files .row1:has(.grip){column-gap:12px} .files .ibtn{width:40px}
   .seg:has(button:nth-child(3)){flex-direction:column} .seg:has(button:nth-child(3)) button{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-inline:14px;min-height:48px;text-align:left}
@@ -200,12 +220,13 @@ footer{margin-top:44px;color:var(--muted);font-size:.875rem;text-align:center}
   .thead{gap:14px} .thead h1{font-size:1.625rem} .dock{padding-left:18px}
 }
 @media (prefers-reduced-transparency:reduce){.top,.dock{background:var(--surface);backdrop-filter:none;-webkit-backdrop-filter:none}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important} .btn:active,.tool:active,.chip:active,.pg:active,.mode:active{transform:none} .bar.ind i{animation-duration:3s}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important} .btn:active,.tool:active,.pg:active,.mode:active{transform:none} .bar.ind i{animation-duration:3s}}
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Vai al contenuto</a>
 <header class="top"><div class="in">
-  <a class="brand" href="#" title="Tutti gli strumenti"><svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f05252"/><stop offset="1" stop-color="#c81e1e"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lr)"/><path d="M21 13h15l9 9v29H21z" fill="#fff"/><path d="M36 13v9h9" fill="none" stroke="#fecaca" stroke-width="2.5" stroke-linejoin="round"/><path d="M27 33h12M27 40h12" stroke="#e5322d" stroke-width="3.5" stroke-linecap="round"/></svg><span>Plico</span></a>
+  <a class="brand" href="#" title="Tutti gli strumenti"><svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#d32b26"/><path d="M21 13h15l9 9v29H21z" fill="#fffdf7"/><path d="M36 13v9h9" fill="none" stroke="#ffc9c2" stroke-width="2.5" stroke-linejoin="round"/><path d="M27 33h12M27 40h12" stroke="#d32b26" stroke-width="3.5" stroke-linecap="round"/></svg><span>Plico</span></a>
   <span class="sp"></span>
   <a class="navlink" id="docsLink" href="docs" title="Documentazione">Guida</a>
   <span class="lang" role="group" aria-label="Lingua" data-lang-switch></span>
@@ -225,8 +246,7 @@ footer{margin-top:44px;color:var(--muted);font-size:.875rem;text-align:center}
     <ul class="files" id="picked"></ul>
     <section>
       <div class="find" id="find"><h2>Strumenti</h2><label class="search"><span class="sr">Cerca uno strumento</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg><input type="search" id="q" placeholder="Cerca: firma, word, password…" autocomplete="off" enterkeyhint="search"></label></div>
-      <div class="chips" id="filters" role="group" aria-label="Categorie"></div>
-      <div class="grid" id="grid"></div>
+      <div class="tools" id="grid"></div>
       <p class="empty" id="none" role="status"></p>
     </section>
   </div>
@@ -253,7 +273,7 @@ footer{margin-top:44px;color:var(--muted);font-size:.875rem;text-align:center}
     </section>
     <section class="next hidden" id="next">
       <div class="find"><h2>Continua con questo file</h2></div>
-      <div class="grid" id="nextGrid"></div>
+      <div class="tools" id="nextGrid"></div>
       <p style="margin:12px 0 0"><button class="btn ghost" id="nextAll" type="button">Altri strumenti</button></p>
     </section>
   </div>
@@ -304,42 +324,42 @@ const I = {
 const svg = (k, w=1.8) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
 
 const TOOLS = [
-  {id:"unisci", g:"org", ic:"merge", c:"#e5322d", t:"Unisci PDF", d:"Metti insieme più PDF (anche immagini) nell'ordine che vuoi.", multi:true, accept:".pdf,image/*", min:2},
-  {id:"dividi", g:"org", ic:"split", c:"#f97316", t:"Dividi PDF", d:"Separa il documento per intervalli o ogni N pagine.", accept:".pdf"},
-  {id:"estrai", g:"org", ic:"extract", c:"#eab308", t:"Estrai pagine", d:"Tieni solo le pagine che ti servono, in un unico PDF.", accept:".pdf", editor:"select"},
-  {id:"riordina", g:"org", ic:"reorder", c:"#0ea5e9", t:"Riordina pagine", d:"Cambia l'ordine delle pagine.", accept:".pdf", editor:"reorder"},
-  {id:"ruota", g:"org", ic:"rotate", c:"#6366f1", t:"Ruota PDF", d:"Ruota tutte le pagine o solo alcune.", accept:".pdf", editor:"rotate"},
-  {id:"elimina", g:"org", ic:"del", c:"#dc2626", t:"Elimina pagine", d:"Scegli le pagine da togliere.", accept:".pdf", editor:"delete"},
-  {id:"comprimi", g:"conv", ic:"compress", c:"#16a34a", t:"Comprimi PDF", d:"Riduci il peso del file scegliendo la qualità.", accept:".pdf"},
-  {id:"img2pdf", g:"conv", ic:"img", c:"#0891b2", t:"Immagini in PDF", d:"JPG, PNG, WebP… in un PDF, una pagina per immagine.", multi:true, accept:"image/*,.pdf"},
-  {id:"pdf2img", g:"conv", ic:"toimg", c:"#7c3aed", t:"PDF in immagini", d:"Esporta le pagine come PNG o JPG.", accept:".pdf"},
-  {id:"pdf2xopp", g:"conv", ic:"xopp", c:"#0f766e", t:"PDF in Xournal++", d:"Un file .xopp da annotare a mano con Xournal++.", accept:".pdf"},
-  {id:"proteggi", g:"sec", ic:"lock", c:"#334155", t:"Proteggi / Sblocca", d:"Aggiungi una password (AES-256) o toglila.", accept:".pdf"},
-  {id:"timbra", g:"edit", ic:"stamp", c:"#db2777", t:"Numeri pagina e filigrana", d:"Numera le pagine e/o aggiungi un testo in filigrana.", accept:".pdf"},
-  {id:"ocr", g:"conv", ic:"ocr", c:"#0d9488", t:"OCR", d:"Rendi cercabile e copiabile il testo dei PDF scansionati.", accept:".pdf", needs:"ocr"},
-  {id:"office", g:"conv", ic:"office", c:"#2563eb", t:"Office in PDF", d:"Word, Excel, PowerPoint e OpenDocument in PDF.", accept:".doc,.docx,.odt,.rtf,.txt,.xls,.xlsx,.ods,.csv,.ppt,.pptx,.odp", needs:"office"},
-  {id:"pdf2office", g:"conv", ic:"office", c:"#1d4ed8", t:"PDF in Office", d:"Da PDF a Word, Excel, PowerPoint o testo.", accept:".pdf", needs:"office"},
-  {id:"pdfa", g:"conv", ic:"archive", c:"#475569", t:"PDF/A", d:"Converti in PDF/A per conservarlo a lungo.", accept:".pdf", needs:"ocr"},
-  {id:"scanner", g:"conv", ic:"scan", c:"#ea580c", t:"Scanner", d:"Foto di documenti raddrizzate e unite in un PDF.", multi:true, accept:"image/*"},
-  {id:"firma", g:"edit", ic:"sign", c:"#9333ea", t:"Firma PDF", d:"Disegna la firma o usa un'immagine e mettila dove vuoi.", accept:".pdf", editor:"place"},
-  {id:"moduli", g:"edit", ic:"form", c:"#0891b2", t:"Compila moduli", d:"Riempi i campi di un modulo PDF ed eventualmente bloccali.", accept:".pdf"},
-  {id:"annota", g:"edit", ic:"annot", c:"#ca8a04", t:"Annota PDF", d:"Evidenziatore, note, caselle di testo, frecce e disegno.", accept:".pdf", editor:"draw"},
-  {id:"oscura", g:"sec", ic:"redact", c:"#111827", t:"Oscura", d:"Togli davvero testo e zone sensibili, non solo coprirli.", accept:".pdf", editor:"areas"},
-  {id:"metadati", g:"sec", ic:"meta", c:"#64748b", t:"Metadati e pulizia", d:"Cambia titolo e autore o togli i dati nascosti.", accept:".pdf"},
-  {id:"confronta", g:"adv", ic:"compare", c:"#be123c", t:"Confronta PDF", d:"Trova le differenze tra due versioni di un documento.", multi:true, accept:".pdf", min:2, max:2},
-  {id:"pagine", g:"adv", ic:"crop", c:"#16a34a", t:"Ritaglia e ridimensiona", d:"Togli i margini o porta tutte le pagine in A4.", accept:".pdf"},
-  {id:"nup", g:"adv", ic:"nup", c:"#7c3aed", t:"Più pagine per foglio", d:"2, 4 o più pagine per foglio, o un opuscolo da stampare.", accept:".pdf"},
-  {id:"estraiimg", g:"adv", ic:"extractimg", c:"#0284c7", t:"Estrai immagini e testo", d:"Salva le immagini (ZIP) o tutto il testo (TXT).", accept:".pdf"},
-  {id:"ripara", g:"adv", ic:"repair", c:"#b45309", t:"Ripara PDF", d:"Prova a recuperare un PDF danneggiato che non si apre.", accept:".pdf"},
-  {id:"catena", g:"adv", ic:"chain", c:"#db2777", t:"Più file e catene", d:"Più operazioni di fila, anche su tanti file insieme (ZIP).", multi:true, accept:".pdf"},
+  {id:"unisci", g:"org", ic:"merge", t:"Unisci PDF", d:"Metti insieme più PDF (anche immagini) nell'ordine che vuoi.", multi:true, accept:".pdf,image/*", min:2},
+  {id:"dividi", g:"org", ic:"split", t:"Dividi PDF", d:"Separa il documento per intervalli o ogni N pagine.", accept:".pdf"},
+  {id:"estrai", g:"org", ic:"extract", t:"Estrai pagine", d:"Tieni solo le pagine che ti servono, in un unico PDF.", accept:".pdf", editor:"select"},
+  {id:"riordina", g:"org", ic:"reorder", t:"Riordina pagine", d:"Cambia l'ordine delle pagine.", accept:".pdf", editor:"reorder"},
+  {id:"ruota", g:"org", ic:"rotate", t:"Ruota PDF", d:"Ruota tutte le pagine o solo alcune.", accept:".pdf", editor:"rotate"},
+  {id:"elimina", g:"org", ic:"del", t:"Elimina pagine", d:"Scegli le pagine da togliere.", accept:".pdf", editor:"delete"},
+  {id:"comprimi", g:"conv", ic:"compress", t:"Comprimi PDF", d:"Riduci il peso del file scegliendo la qualità.", accept:".pdf"},
+  {id:"img2pdf", g:"conv", ic:"img", t:"Immagini in PDF", d:"JPG, PNG, WebP… in un PDF, una pagina per immagine.", multi:true, accept:"image/*,.pdf"},
+  {id:"pdf2img", g:"conv", ic:"toimg", t:"PDF in immagini", d:"Esporta le pagine come PNG o JPG.", accept:".pdf"},
+  {id:"pdf2xopp", g:"conv", ic:"xopp", t:"PDF in Xournal++", d:"Un file .xopp da annotare a mano con Xournal++.", accept:".pdf"},
+  {id:"proteggi", g:"sec", ic:"lock", t:"Proteggi / Sblocca", d:"Aggiungi una password (AES-256) o toglila.", accept:".pdf"},
+  {id:"timbra", g:"edit", ic:"stamp", t:"Numeri pagina e filigrana", d:"Numera le pagine e/o aggiungi un testo in filigrana.", accept:".pdf"},
+  {id:"ocr", g:"conv", ic:"ocr", t:"OCR", d:"Rendi cercabile e copiabile il testo dei PDF scansionati.", accept:".pdf", needs:"ocr"},
+  {id:"office", g:"conv", ic:"office", t:"Office in PDF", d:"Word, Excel, PowerPoint e OpenDocument in PDF.", accept:".doc,.docx,.odt,.rtf,.txt,.xls,.xlsx,.ods,.csv,.ppt,.pptx,.odp", needs:"office"},
+  {id:"pdf2office", g:"conv", ic:"office", t:"PDF in Office", d:"Da PDF a Word, Excel, PowerPoint o testo.", accept:".pdf", needs:"office"},
+  {id:"pdfa", g:"conv", ic:"archive", t:"PDF/A", d:"Converti in PDF/A per conservarlo a lungo.", accept:".pdf", needs:"ocr"},
+  {id:"scanner", g:"conv", ic:"scan", t:"Scanner", d:"Foto di documenti raddrizzate e unite in un PDF.", multi:true, accept:"image/*"},
+  {id:"firma", g:"edit", ic:"sign", t:"Firma PDF", d:"Disegna la firma o usa un'immagine e mettila dove vuoi.", accept:".pdf", editor:"place"},
+  {id:"moduli", g:"edit", ic:"form", t:"Compila moduli", d:"Riempi i campi di un modulo PDF ed eventualmente bloccali.", accept:".pdf"},
+  {id:"annota", g:"edit", ic:"annot", t:"Annota PDF", d:"Evidenziatore, note, caselle di testo, frecce e disegno.", accept:".pdf", editor:"draw"},
+  {id:"oscura", g:"sec", ic:"redact", t:"Oscura", d:"Togli davvero testo e zone sensibili, non solo coprirli.", accept:".pdf", editor:"areas"},
+  {id:"metadati", g:"sec", ic:"meta", t:"Metadati e pulizia", d:"Cambia titolo e autore o togli i dati nascosti.", accept:".pdf"},
+  {id:"confronta", g:"adv", ic:"compare", t:"Confronta PDF", d:"Trova le differenze tra due versioni di un documento.", multi:true, accept:".pdf", min:2, max:2},
+  {id:"pagine", g:"adv", ic:"crop", t:"Ritaglia e ridimensiona", d:"Togli i margini o porta tutte le pagine in A4.", accept:".pdf"},
+  {id:"nup", g:"adv", ic:"nup", t:"Più pagine per foglio", d:"2, 4 o più pagine per foglio, o un opuscolo da stampare.", accept:".pdf"},
+  {id:"estraiimg", g:"adv", ic:"extractimg", t:"Estrai immagini e testo", d:"Salva le immagini (ZIP) o tutto il testo (TXT).", accept:".pdf"},
+  {id:"ripara", g:"adv", ic:"repair", t:"Ripara PDF", d:"Prova a recuperare un PDF danneggiato che non si apre.", accept:".pdf"},
+  {id:"catena", g:"adv", ic:"chain", t:"Più file e catene", d:"Più operazioni di fila, anche su tanti file insieme (ZIP).", multi:true, accept:".pdf"},
 ];
-// colori per gruppo (rosso Organizza, blu Converti, grigio Sicurezza, viola Modifica, verde acqua Avanzati);
-// le conversioni hanno il colore del formato di partenza e un'etichetta con quello di arrivo
-const GROUP_C = {org:"#e5322d", conv:"#2563eb", sec:"#334155", edit:"#7c3aed", adv:"#0d9488"};
-const SRC_C = {pdf2img:"#e5322d", pdf2xopp:"#e5322d", pdf2office:"#e5322d", office:"#3b6fe0", img2pdf:"#c53aa0"};
-const PILLS = {img2pdf:["PDF","#e5322d"], pdf2img:["JPG","#c53aa0"], pdf2xopp:["XOPP","#0f766e"], office:["PDF","#e5322d"], pdf2office:["DOCX","#3b6fe0"], pdfa:["PDF/A","#475569"]};
-for (const t of TOOLS) t.c = SRC_C[t.id] || GROUP_C[t.g] || t.c;
-const pill = t => PILLS[t.id] ? `<i class="pill" style="background:${PILLS[t.id][1]}">${PILLS[t.id][0]}</i>` : "";
+// un colore per categoria (blocchi della home); le conversioni hanno il colore del formato di partenza
+// e un'etichetta con quello di arrivo, come nel Convertitore
+const GROUP_C = {org:"--file-audio-video", conv:"--file-documento", edit:"--file-immagine", sec:"--file-foglio", adv:"--file-presentazione"};
+const SRC_C = {pdf2img:"--file-pdf", pdf2xopp:"--file-pdf", pdf2office:"--file-pdf", office:"--file-documento", img2pdf:"--file-immagine"};
+const PILLS = {img2pdf:["PDF","--file-pdf"], pdf2img:["JPG","--file-immagine"], pdf2xopp:["XOPP","--file-documento"], office:["PDF","--file-pdf"], pdf2office:["DOCX","--file-documento"], pdfa:["PDF/A","--file-pdf"]};
+for (const t of TOOLS) t.c = `var(${SRC_C[t.id] || GROUP_C[t.g]})`;
+const pill = t => PILLS[t.id] ? `<i class="pill" style="background:var(${PILLS[t.id][1]})">${PILLS[t.id][0]}</i>` : "";
 const T = Object.fromEntries(TOOLS.map(t => [t.id, t]));
 const $ = s => document.querySelector(s);
 const L = s => PLICO_I18N.lang === "en" ? ({Pagina: "Page", di: "of"}[s] || s) : s;  // testi che finiscono nel PDF
@@ -347,7 +367,15 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 const fmt = b => b < 1024 ? b + " B" : b < 1048576 ? (b/1024).toFixed(0) + " KB" : (b/1048576).toFixed(b < 10485760 ? 1 : 0) + " MB";
 
 const tile = t => `<span class="ic" style="background:${t.c}" aria-hidden="true">${svg(t.ic)}${pill(t)}</span>`;
-const card = t => `<a class="tool" href="#${t.id}">${tile(t)}<span><h3>${t.t}</h3><p>${t.d}</p></span></a>`;
+const pillTool = t => `<a class="tool" href="#${t.id}" title="${esc(t.d)}"><b>${t.t}</b><span class="sr"> – ${t.d}</span></a>`;
+// blocchi per categoria; in ogni blocco prima gli strumenti in evidenza, in fondo i collegamenti esterni
+function blocks(list, extra = {}) {
+  const rank = t => { const i = FEATURED.indexOf(t.id); return i < 0 ? 99 : i; };
+  return Object.entries(GROUPS).map(([g, name]) => {
+    const mine = list.filter(t => t.g === g).sort((a, b) => rank(a) - rank(b)).map(pillTool).concat(extra[g] || []);
+    return mine.length ? `<section class="gruppo" style="background:var(${GROUP_C[g]})"><h3>${name}</h3><ul>${mine.map(x => `<li>${x}</li>`).join("")}</ul></section>` : "";
+  }).join("");
+}
 
 /* ---------------------------------------------------------------- stato */
 let tool = null, files = [], pages = [], pending = null, xhr = null, resultUrl = null, resultFile = null;
@@ -355,7 +383,7 @@ let tool = null, files = [], pages = [], pending = null, xhr = null, resultUrl =
 const FEATURED = ["unisci", "comprimi", "firma", "dividi", "pdf2office", "ocr", "img2pdf", "elimina", "proteggi"];
 const GROUPS = {org: "Organizza", conv: "Converti", edit: "Modifica", sec: "Sicurezza", adv: "Avanzati"};
 const TOUCH = matchMedia("(hover:none) and (pointer:coarse)").matches;
-let group = "star", converterUrl = "";
+let converterUrl = "";
 const available = t => !t.needs || FEAT[t.needs];
 function accepts(t, f) {
   const ext = (f.name.match(/\.[^.]+$/) || [""])[0].toLowerCase();
@@ -372,18 +400,15 @@ function renderHome() {
   $("#heroT").textContent = TOUCH ? "Scegli un PDF o delle foto" : "Trascina qui un file"; $("#heroS").textContent = TOUCH ? "Poi decidi cosa farci." : FEAT.office ? "PDF, immagini o documenti Office. Va bene qualsiasi punto della pagina." : "PDF o immagini. Va bene qualsiasi punto della pagina.";
   $("#heroDrop").classList.toggle("hidden", has);
   $("#picked").innerHTML = has ? pending.map((f, i) => fileRow(f, i, false)).join("") : "";
-  $("#find").classList.toggle("hidden", few); $("#filters").classList.toggle("hidden", few);
+  $("#find").classList.toggle("hidden", few);
   const text = t => " " + (t.t + " " + t.d + " " + (t.k || "") + " " + PLICO_I18N.tr(t.t) + " " + PLICO_I18N.tr(t.d)).toLowerCase().replace(/[\s\/(·.,'+-]+/g, " ");
-  const list = few ? base : q ? base.filter(t => text(t).includes(" " + q))  // inizio di parola: "word" non trova "password"
-    : group === "all" ? base : group === "star" ? FEATURED.map(id => base.find(t => t.id === id)).filter(Boolean) : base.filter(t => t.g === group);
-  const conv = converterUrl && !has && (q ? "convertitore audio video immagini ebook archivi formati".includes(q) : group === "conv" || group === "all");
-  $("#grid").innerHTML = list.map(card).join("") + (conv ? `<a class="tool" href="${esc(converterUrl)}" target="_blank" rel="noopener"><span class="ic" style="background:linear-gradient(135deg,#4f46e5,#06b6d4)" aria-hidden="true">${svg("conv")}</span><span><h3>Altri formati nel Convertitore</h3><p>Immagini, audio, video, ebook, archivi: circa 200 formati.</p></span></a>` : "");
+  const list = few || !q ? base : base.filter(t => text(t).includes(" " + q));  // inizio di parola: "word" non trova "password"
+  const conv = converterUrl && !has && (!q || "convertitore audio video immagini ebook archivi formati".includes(q));
+  const link = `<a class="tool" href="${esc(converterUrl)}" target="_blank" rel="noopener" title="Immagini, audio, video, ebook, archivi: circa 200 formati."><b>Altri formati nel Convertitore</b> <span class="va" aria-hidden="true">↗</span><span class="sr"> – Immagini, audio, video, ebook, archivi: circa 200 formati.</span></a>`;
+  $("#grid").innerHTML = blocks(list, conv ? {conv: [link]} : {});
   $("#none").textContent = list.length || conv ? "" : "Nessuno strumento trovato.";
-  $("#filters").innerHTML = [["star", "In evidenza"], ["all", "Tutti"], ...Object.entries(GROUPS)].filter(([k]) => ["star", "all"].includes(k) || base.some(t => t.g === k))
-    .map(([k, l]) => `<button type="button" class="chip" data-g="${k}" aria-pressed="${!q && k === group}">${l}</button>`).join("");
 }
 $("#q").oninput = renderHome;
-$("#filters").onclick = e => { const b = e.target.closest("button"); if (!b) return; const x = $("#filters").scrollLeft; group = b.dataset.g; $("#q").value = ""; renderHome(); $("#filters").scrollLeft = x; };
 $("#picked").onclick = e => { const b = e.target.closest("button"); if (!b) return; pending.splice(+b.closest("li").dataset.i, 1); if (!pending.length) pending = null; renderHome(); };
 
 let FEAT = {office: false, ocr: true}, CHAINS = [], cur = 0, marks = [], big = {}, drawMode = "highlight", sig = {}, live = null,
@@ -449,7 +474,7 @@ function addFiles(list) {
 
 const extPill = f => (f.name.match(/\.([^.]+)$/) || [, "?"])[1].toUpperCase().slice(0, 4);
 function fileRow(f, i, sortable) {
-  const ext = extPill(f), c = ext === "PDF" ? "#d32b26" : accepts({accept: "image/*"}, f) ? "#b83496" : "#3564d4";
+  const ext = extPill(f), c = ext === "PDF" ? "var(--file-pdf)" : accepts({accept: "image/*"}, f) ? "var(--file-immagine)" : "var(--file-documento)";
   return `<li class="row1" draggable="${sortable}" data-i="${i}"><span class="ic" style="background:${c}" aria-hidden="true">${svg(ext === "PDF" ? "office" : accepts({accept: "image/*"}, f) ? "img" : "office")}<i class="pill" style="background:${c}">${esc(ext)}</i></span>
       <div style="min-width:0"><div class="nm" translate="no">${esc(f.name)}</div><div class="sz">${fmt(f.size)}${i === 0 && pages.length && tool ? ` · ${pages.length} ${pages.length === 1 ? "pagina" : "pagine"}` : ""}</div></div>
       <div class="acts">${sortable ? `<button type="button" class="ibtn grip" data-a="up" title="Su" aria-label="Su" ${i ? "" : "disabled"}>${svg("up", 2)}</button><button type="button" class="ibtn" data-a="down" title="Giù" aria-label="Giù" ${i < files.length - 1 ? "" : "disabled"}>${svg("down", 2)}</button>` : ""}
@@ -1022,13 +1047,13 @@ function showDone(blob, name, before, after, total) {
   const isPdf = /\.pdf$/i.test(name);
   const next = fitting([resultFile]).filter(x => x.id !== tool.id);
   $("#next").classList.toggle("hidden", !isPdf);
-  $("#nextGrid").innerHTML = FEATURED.map(id => next.find(x => x.id === id)).filter(Boolean).slice(0, 6).map(card).join("");
+  $("#nextGrid").innerHTML = blocks(FEATURED.map(id => next.find(x => x.id === id)).filter(Boolean).slice(0, 6));
   busy(false);
   $("#work").classList.add("hidden"); $("#done").classList.remove("hidden"); updateRun();
   window.scrollTo({top: 0, behavior: "smooth"});
 }
 $("#nextGrid").onclick = e => { if (e.target.closest("a")) pending = [resultFile]; };
-$("#nextAll").onclick = () => { pending = [resultFile]; group = "all"; location.hash = ""; };
+$("#nextAll").onclick = () => { pending = [resultFile]; location.hash = ""; };
 $("#again").onclick = () => reset();
 
 $("#docsLink").href = "docs?lang=" + PLICO_I18N.lang;

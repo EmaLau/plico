@@ -86,9 +86,12 @@ def test_tool(page, files, tool, names, prepare, expect):
 
 
 def test_home_lists_all_tools(page):
-    assert page.locator("a.tool").count() <= 9  # all'inizio solo quelli in evidenza
-    page.click("#filters [data-g=all]")
-    assert page.locator("a.tool").count() >= 23  # 27 strumenti, meno quelli facoltativi non attivi
+    """Tutti gli strumenti in vista, in un blocco per categoria, quelli in evidenza per primi."""
+    assert page.locator("#grid a.tool").count() >= 23  # 27 strumenti, meno quelli facoltativi non attivi
+    titles = page.eval_on_selector_all("#grid .gruppo h3", "h => h.map(x => x.textContent)")
+    assert titles[:2] == ["Organizza", "Converti"] and "Sicurezza" in titles
+    first = page.locator("#grid .gruppo", has_text="Organizza").locator("a.tool").first
+    assert first.get_attribute("href") == "#unisci"
 
 
 def test_docs_button(page):

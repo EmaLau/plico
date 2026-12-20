@@ -99,7 +99,7 @@ Le impostazioni sono variabili d'ambiente. Con Compose si leggono da `.env`; `.e
 | `DATA_DIR` | `/work/data` | Impostazioni, hash delle chiavi, catene, segreto per i cookie |
 | `WORK_DIR` | `/work` (immagine) | Cartella dei file temporanei |
 | `CONVERTER_URL` / `CONVERTER_API_KEY` | vuote | Convertitore universale per Office ↔ PDF |
-| `CONVERTER_PUBLIC_URL` | vuota | Indirizzo del Convertitore come lo raggiunge il browser (`http://nas:30124`, oppure `:30124` per lo stesso host): la home mostra la scheda *Altri formati nel Convertitore* |
+| `CONVERTER_PUBLIC_URL` | vuota | Indirizzo del Convertitore come lo raggiunge il browser (`http://nas:30124`, oppure `:30124` per lo stesso host): la home mostra il collegamento *Altri formati nel Convertitore* tra gli strumenti di Converti |
 | `CONVERTER_TIMEOUT` | `600` | Secondi di attesa per una conversione |
 | `NEXTCLOUD_URL` / `NEXTCLOUD_USER` | vuote | Cartella magica: indirizzo di Nextcloud e utente |
 | `NEXTCLOUD_PASSWORD` / `NEXTCLOUD_PASSWORD_FILE` | vuote | Password per le app, scritta qui o letta da un file |
@@ -159,7 +159,7 @@ Con `CONVERTER_URL` che punta a un [Convertitore universale](https://github.com/
 - Da PDF: `docx`, `odt`, `xlsx`, `pptx`, `txt`.
 - Se il convertitore chiede una chiave, imposta `CONVERTER_API_KEY` (mandata come `apikey`).
 - **Apri in Plico**: se il convertitore ha `PLICO_URL`, i suoi risultati PDF hanno il pulsante *Apri in Plico*. Apre Plico su `#from-converter=<id del lavoro>`; Plico prende il PDF dal convertitore lato server (`POST /api/converter-result` con `job`, permesso `office`, usando `CONVERTER_API_KEY`) e lo propone come se l'avessi appena trascinato nella pagina.
-- Con `CONVERTER_PUBLIC_URL` (il convertitore come lo raggiunge il browser, oppure `:30124` per lo stesso host) la home mostra la scheda *Altri formati nel Convertitore*.
+- Con `CONVERTER_PUBLIC_URL` (il convertitore come lo raggiunge il browser, oppure `:30124` per lo stesso host) la home mostra il collegamento *Altri formati nel Convertitore* tra gli strumenti di Converti.
 
 # Nextcloud: tasto destro → Strumenti PDF
 
