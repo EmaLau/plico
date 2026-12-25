@@ -1,11 +1,11 @@
 # Dipendenze del server, con versioni fissate (le stesse nell'immagine Docker, nei test e nella CI).
-fastapi==0.115.11
-starlette==0.46.1
+fastapi==0.168.5
+starlette==1.11.2
 uvicorn==0.32.0
-python-multipart==0.0.20
+python-multipart==0.0.37
 pymupdf==1.26.5
 pikepdf==9.11.0
-pillow==11.1.0
+pillow==13.0.0
 ocrmypdf==16.11.1
 pdfminer.six==20260107
 opencv-python-headless==4.12.0.88

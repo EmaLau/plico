@@ -38,6 +38,7 @@ Plico è un insieme di strumenti PDF in una sola pagina web, sul tuo server. È 
 - 28 endpoint di strumenti, 25 permessi per le chiavi, 3 catene pronte al primo avvio.
 - Circa 5.000 righe di Python, JavaScript e PHP, nessuna compilazione, nessuna risorsa esterna nella pagina.
 - 110 test pytest (API, strumenti, pagina in Chromium headless) e un selftest di circa 50 controlli sul container in funzione.
+- Una prova di memoria in GitHub Actions: una scansione di 150 pagine a 300 dpi passa in tutti gli strumenti con 1,5 GB di memoria (`tests/memory.py`).
 - Immagine Docker di circa 870 MB (soprattutto Tesseract e OpenCV, per l'OCR e lo scanner).
 
 # Installazione
