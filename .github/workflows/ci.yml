@@ -50,3 +50,37 @@ jobs:
       - name: Server log
         if: failure()
         run: docker logs plico
+
+  memory:
+    name: Memory (${{ matrix.group }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: OCR
+            tools: ocr
+          - group: pages
+            tools: info thumbs merge split organize rotate protect unlock
+          - group: compress and redact
+            tools: compress stamp repair metadata sign annotate forms fill redact
+          - group: chain and scanner
+            tools: img2pdf extract-images extract-text resize nup booklet scan chain
+          - group: images, PDF/A and compare
+            tools: pdf2img pdf2xopp pdf2xopp-images pdfa trim compare
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: docker build -t plico:ci -f server/Dockerfile .
+      - name: A 150-page scan at 300 dpi through every tool, with 1.5 GB of memory
+        run: |
+          docker network create plico-mem
+          docker run -d --name plico-mem --restart always --network plico-mem --memory 1536m --memory-swap 1536m plico:ci
+          sleep 5
+          docker run --rm --network plico-mem -e MEMTEST_HOST=plico-mem -e MEMTEST_TIMEOUT=3000 -v "$PWD/tests:/tests:ro" \
+            --entrypoint python3 plico:ci /tests/memory.py ${{ matrix.tools }}
+          test "$(docker inspect plico-mem --format '{{.RestartCount}}')" = 0
+      - name: Server log
+        if: failure()
+        run: docker logs plico-mem | tail -100

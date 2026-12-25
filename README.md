@@ -192,7 +192,7 @@ tests/
   test_features.py tests of the phase-4 tools, chains, Office and magic folder (with fakes)
   test_api.py      API tests with FastAPI's TestClient (no container)
   test_ui.py       every tool driven from the page in headless Chromium (Playwright)
-.github/workflows/ci.yml   pytest + Docker build + selftest on every push
+.github/workflows/ci.yml   pytest + Docker build + selftest + memory test on every push
 docker-compose.yml
 .env.example
 ```

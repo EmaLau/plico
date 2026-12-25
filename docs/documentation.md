@@ -38,6 +38,7 @@ Plico is a set of PDF tools on a single web page, running on your own server. It
 - 28 tool endpoints, 25 API permissions, 3 saved chains ready on first start.
 - About 5,000 lines of Python, JavaScript and PHP, no build step, no external resources in the page.
 - 110 pytest tests (API, tools, page in headless Chromium) and a selftest of about 50 checks against the running container.
+- A memory test in GitHub Actions: a 150-page scan at 300 dpi goes through every tool with 1.5 GB of memory (`tests/memory.py`).
 - Docker image of about 870 MB (most of it is Tesseract and OpenCV for OCR and the scanner).
 
 # Installation

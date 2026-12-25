@@ -36,6 +36,9 @@ jobs:
           context: .
           file: server/Dockerfile
           load: true
+          # a release always gets the latest Debian security updates: the cached apt layer would keep the old packages
+          pull: true
+          no-cache: true
           tags: plico:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max

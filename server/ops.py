@@ -968,7 +968,8 @@ def redact(src: Path, out_dir: Path, terms: str = "", presets: str = "", areas="
 # ---------------------------------------------------------------- confronto
 
 def _page_diff(da, db, i: int, dpi: int):
-    """Differenze della pagina i: parole tolte, parole aggiunte, immagini delle due pagine e zone diverse."""
+    """Differenze della pagina i: parole tolte, parole aggiunte, zone diverse e se la pagina manca in uno dei due.
+    Le immagini delle pagine non escono di qui: tenerle tutte riempie la memoria con i documenti lunghi."""
     from PIL import Image, ImageChops
     ta = da[i].get_text("words") if i < da.page_count else []
     tb = db[i].get_text("words") if i < db.page_count else []
@@ -992,7 +993,7 @@ def _page_diff(da, db, i: int, dpi: int):
             for x in range(0, diff.width, step):
                 if diff.crop((x, y, x + step, y + step)).getbbox():
                     boxes.append((x / diff.width, y / diff.height, (x + step) / diff.width, (y + step) / diff.height))
-    return removed, added, imgs, boxes
+    return removed, added, boxes, not (imgs[0] and imgs[1])
 
 
 def _compare_cover(out, a: Path, b: Path, da, db, changed: list, summary: list, font):
@@ -1004,7 +1005,7 @@ def _compare_cover(out, a: Path, b: Path, da, db, changed: list, summary: list, 
              (f"B: {b.name} ({db.page_count} pagine)", 11), ("", 8),
              ("Nessuna differenza trovata." if not changed else
               f"Pagine con differenze: {', '.join(str(i + 1) for i in changed)}", 12)]
-    for i, removed, added, _, boxes in summary[:40]:
+    for i, removed, added, boxes in summary[:40]:
         lines.append((f"Pagina {i + 1}: {len(removed)} parole tolte, {len(added)} aggiunte, {len(boxes)} zone diverse", 10))
         if removed:
             lines.append(("  − " + " ".join(removed)[:180], 8))
@@ -1024,7 +1025,7 @@ def _compare_cover(out, a: Path, b: Path, da, db, changed: list, summary: list, 
 def _compare_sheets(out, da, db, summary: list, font):
     """Le pagine diverse affiancate (A a sinistra, B a destra) con le zone cambiate in rosso."""
     W, H = fitz.paper_size("a4")
-    for i, removed, added, imgs, boxes in summary:
+    for i, removed, added, boxes in summary:
         sheet = out.new_page(width=H, height=W)
         half = H / 2
         for slot, (d, label) in enumerate(((da, "A"), (db, "B"))):
@@ -1052,10 +1053,10 @@ def compare(a: Path, b: Path, out_dir: Path, dpi: int = 72) -> Result:
     with open_pdf(a) as da, open_pdf(b) as db, fitz.open() as out:
         changed, summary = [], []
         for i in range(max(da.page_count, db.page_count)):
-            removed, added, imgs, boxes = _page_diff(da, db, i, dpi)
-            if removed or added or boxes or not (imgs[0] and imgs[1]):
+            removed, added, boxes, missing = _page_diff(da, db, i, dpi)
+            if removed or added or boxes or missing:
                 changed.append(i)
-                summary.append((i, removed, added, imgs, boxes))
+                summary.append((i, removed, added, boxes))
         _compare_cover(out, a, b, da, db, changed, summary, font)
         _compare_sheets(out, da, db, summary, font)
         finish_pdf(out, res)
