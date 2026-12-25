@@ -4,6 +4,10 @@
 
 🇬🇧 **English** · 🇮🇹 [Italiano](README.it.md)
 
+> [!IMPORTANT]
+> **Plico is now part of [Universal Converter](https://github.com/EmaLau/universal-converter) 3.0**, with the same tools, chains, magic folder and Nextcloud menu, plus about 200 file formats. If you only need PDFs, use its smaller image: `ghcr.io/emalau/universal-converter:pdf`. API keys, saved chains and the old API addresses keep working: see [Moving from Plico](https://github.com/EmaLau/universal-converter/blob/main/server/docs/documentation.md#moving-from-plico).
+> This repository is archived: 1.3.2 is the last version and gets no more security updates.
+
 **Self-hosted PDF tools on a single web page.** Merge, split, reorder, compress, convert, OCR, sign, fill forms, annotate, redact, compare, protect and much more: 28 tools, plus an API, saved chains and a Nextcloud app. Everything runs on your own server: each request works in a temporary folder that is deleted as soon as the result has been sent, so **no file stays on the server**.
 
 ![Docker](https://img.shields.io/badge/docker-compose-2496ED?logo=docker&logoColor=white)

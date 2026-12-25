@@ -139,6 +139,7 @@ const PLICO_I18N = (() => {
     "Cancella la firma": "Clear signature", "Usa un'immagine": "Use an image", "Testo per Testo e Nota": "Text for Text and Note",
     "Togli l'ultima": "Remove last", "Togli tutte": "Remove all",
     "Questo PDF non ha campi da compilare.": "This PDF has no fields to fill in.",
+    "Ultima versione: Plico continua in": "Final version: Plico continues in",
     "Intestazione e piè di pagina": "Header and footer", "Intestazione": "Header", "Piè di pagina": "Footer",
     "es. {file} · {date}": "e.g. {file} · {date}", "es. Riservato · pagina {n} di {tot}": "e.g. Confidential · page {n} of {tot}",
     "Puoi usare {n} (pagina), {tot} (totale), {date} (data) e {file} (nome del file).": "You can use {n} (page), {tot} (total), {date} (date) and {file} (file name).",

@@ -4,6 +4,10 @@
 
 🇬🇧 [English](README.md) · 🇮🇹 **Italiano**
 
+> [!IMPORTANT]
+> **Plico ora fa parte di [Universal Converter](https://github.com/EmaLau/universal-converter) 3.0**, con gli stessi strumenti, le catene, la cartella magica e il menu di Nextcloud, più circa 200 formati di file. Se ti servono solo i PDF, usa la sua immagine più piccola: `ghcr.io/emalau/universal-converter:pdf`. Chiavi API, catene salvate e vecchi indirizzi dell'API continuano a funzionare: vedi [Passare da Plico](https://github.com/EmaLau/universal-converter/blob/main/server/docs/documentazione.md#passare-da-plico).
+> Questo repository è archiviato: la 1.3.2 è l'ultima versione e non riceve più aggiornamenti di sicurezza.
+
 **Strumenti PDF self-hosted in una sola pagina web.** Unisci, dividi, riordina, comprimi, converti, OCR, firma, compila moduli, annota, oscura, confronta, proteggi e molto altro: 28 strumenti, più un'API, catene salvate e un'app per Nextcloud. Tutto gira sul tuo server: ogni richiesta lavora in una cartella temporanea che viene cancellata appena il risultato è stato inviato, quindi **sul server non resta nessun file**.
 
 <p align="center">
